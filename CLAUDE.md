@@ -129,7 +129,7 @@ Do poprawy przy okazji:
 
 Do poprawy przy okazji (backend):
 - FK `Trades.StrategyId` bez `ON DELETE`: usunięcie używanej strategii skończy się błędem. Przy usuwaniu strategii: `OnDelete(DeleteBehavior.SetNull)` i nowa migracja.
-- W Scalarze/OpenAPI enumy pokazują się jako liczby, a odpowiedź jako `text/plain`, choć API zwraca JSON z tekstowymi enumami. Do sprawdzenia i poprawy (konfiguracja JSON dla OpenAPI, `[Produces("application/json")]`).
+- Rzeczywista odpowiedź API jest poprawna (JSON, enumy jako tekst), ale **schemat OpenAPI** (`/openapi/v1.json`, przykład w Scalarze) opisuje enumy jako liczby, a odpowiedź jako `text/plain`. Ważne przed generowaniem typów TS/Swift z OpenAPI. Do sprawdzenia i poprawy (konfiguracja JSON widziana przez OpenAPI, `[Produces("application/json")]`).
 - Trasa z tokenu `[controller]` pokazuje się jako `/api/Trades` (wielka litera). Ewentualnie `AddRouting(o => o.LowercaseUrls = true)`.
 
 Następne kroki:
