@@ -9,44 +9,44 @@
    1. Tokeny ze specu (docs/design-spec.md) – jasny motyw
    ============================================================ */
 :root {
-    --bg: #f6f5f8;
-    --surface: #ffffff;
-    --surface-muted: #f1eff5;
-    --border: #e8e5ee;
-    --border-strong: #d6d1df;
-    --ink: #221c2b;
-    --ink-muted: #6b6577;
-    --brand: #6a4c93;
-    --brand-hover: #5a3e80;
-    --brand-soft: #f1ecf7;
-    --on-brand: #ffffff;
-    --profit: #24784a;
-    --profit-soft: #e6f3ec;
-    --loss: #c43c37;
-    --loss-soft: #fbeae9;
-    --warning: #a86a12;
-    --warning-soft: #fbf1df;
+  --bg: #f6f5f8;
+  --surface: #ffffff;
+  --surface-muted: #f1eff5;
+  --border: #e8e5ee;
+  --border-strong: #d6d1df;
+  --ink: #221c2b;
+  --ink-muted: #6b6577;
+  --brand: #6a4c93;
+  --brand-hover: #5a3e80;
+  --brand-soft: #f1ecf7;
+  --on-brand: #ffffff;
+  --profit: #24784a;
+  --profit-soft: #e6f3ec;
+  --loss: #c43c37;
+  --loss-soft: #fbeae9;
+  --warning: #a86a12;
+  --warning-soft: #fbf1df;
 }
 
 /* Ciemny motyw: nadpisujemy tylko wartości, nazwy zostają te same */
 .dark {
-    --bg: #16131c;
-    --surface: #1f1b27;
-    --surface-muted: #2a2533;
-    --border: #34303f;
-    --border-strong: #4a4458;
-    --ink: #eeeaf4;
-    --ink-muted: #a59fb2;
-    --brand: #b9a2e0;
-    --brand-hover: #cbb8eb;
-    --brand-soft: #2d2440;
-    --on-brand: #16131c;
-    --profit: #4cc38a;
-    --profit-soft: #173226;
-    --loss: #f0726c;
-    --loss-soft: #3a1e21;
-    --warning: #e3a94b;
-    --warning-soft: #3a2c14;
+  --bg: #16131c;
+  --surface: #1f1b27;
+  --surface-muted: #2a2533;
+  --border: #34303f;
+  --border-strong: #4a4458;
+  --ink: #eeeaf4;
+  --ink-muted: #a59fb2;
+  --brand: #b9a2e0;
+  --brand-hover: #cbb8eb;
+  --brand-soft: #2d2440;
+  --on-brand: #16131c;
+  --profit: #4cc38a;
+  --profit-soft: #173226;
+  --loss: #f0726c;
+  --loss-soft: #3a1e21;
+  --warning: #e3a94b;
+  --warning-soft: #3a2c14;
 }
 
 /* ============================================================
@@ -55,41 +55,41 @@
    z motywem. --border ma tę samą nazwę w obu systemach.
    ============================================================ */
 :root {
-    --background: var(--bg);
-    --foreground: var(--ink);
-    --card: var(--surface);
-    --card-foreground: var(--ink);
-    --popover: var(--surface);
-    --popover-foreground: var(--ink);
-    --primary: var(--brand);
-    --primary-foreground: var(--on-brand);
-    --secondary: var(--surface-muted);
-    --secondary-foreground: var(--ink);
-    --muted: var(--surface-muted);
-    --muted-foreground: var(--ink-muted);
-    --accent: var(--surface-muted);
-    --accent-foreground: var(--ink);
-    --destructive: var(--loss);
-    --input: var(--border-strong);
-    --ring: var(--brand);
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: var(--on-brand);
+  --secondary: var(--surface-muted);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-muted);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--surface-muted);
+  --accent-foreground: var(--ink);
+  --destructive: var(--loss);
+  --input: var(--border-strong);
+  --ring: var(--brand);
 
-    /* Wykresy – do ustalenia przy wykresach/heatmapie */
-    --chart-1: oklch(0.845 0.143 164.978);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.596 0.145 163.225);
-    --chart-4: oklch(0.508 0.118 165.612);
-    --chart-5: oklch(0.432 0.095 166.913);
+  /* Wykresy – do ustalenia przy wykresach/heatmapie */
+  --chart-1: oklch(0.845 0.143 164.978);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.596 0.145 163.225);
+  --chart-4: oklch(0.508 0.118 165.612);
+  --chart-5: oklch(0.432 0.095 166.913);
 
-    --radius: 0.625rem;
+  --radius: 0.625rem;
 
-    --sidebar: var(--surface);
-    --sidebar-foreground: var(--ink);
-    --sidebar-primary: var(--brand);
-    --sidebar-primary-foreground: var(--on-brand);
-    --sidebar-accent: var(--surface-muted);
-    --sidebar-accent-foreground: var(--ink);
-    --sidebar-border: var(--border);
-    --sidebar-ring: var(--brand);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--on-brand);
+  --sidebar-accent: var(--surface-muted);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--brand);
 }
 
 /* ============================================================
@@ -98,140 +98,140 @@
    (motyw), więc Tailwind wstawia ją do klasy bez kopiowania.
    ============================================================ */
 @theme inline {
-    --font-sans: 'Plus Jakarta Sans Variable', sans-serif;
-    --font-heading: var(--font-sans);
+  --font-sans: "Plus Jakarta Sans Variable", sans-serif;
+  --font-heading: var(--font-sans);
 
-    /* Tokeny ze specu → bg-surface, text-profit, border-border-strong… */
-    --color-bg: var(--bg);
-    --color-surface: var(--surface);
-    --color-surface-muted: var(--surface-muted);
-    --color-border-strong: var(--border-strong);
-    --color-ink: var(--ink);
-    --color-ink-muted: var(--ink-muted);
-    --color-brand: var(--brand);
-    --color-brand-hover: var(--brand-hover);
-    --color-brand-soft: var(--brand-soft);
-    --color-on-brand: var(--on-brand);
-    --color-profit: var(--profit);
-    --color-profit-soft: var(--profit-soft);
-    --color-loss: var(--loss);
-    --color-loss-soft: var(--loss-soft);
-    --color-warning: var(--warning);
-    --color-warning-soft: var(--warning-soft);
+  /* Tokeny ze specu → bg-surface, text-profit, border-border-strong… */
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border-strong: var(--border-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft);
+  --color-on-brand: var(--on-brand);
+  --color-profit: var(--profit);
+  --color-profit-soft: var(--profit-soft);
+  --color-loss: var(--loss);
+  --color-loss-soft: var(--loss-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
 
-    /* Nazwy shadcn → bg-primary, text-muted-foreground… */
-    --color-background: var(--background);
-    --color-foreground: var(--foreground);
-    --color-card: var(--card);
-    --color-card-foreground: var(--card-foreground);
-    --color-popover: var(--popover);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-primary: var(--primary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-secondary: var(--secondary);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-muted: var(--muted);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-accent: var(--accent);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-destructive: var(--destructive);
-    --color-border: var(--border);
-    --color-input: var(--input);
-    --color-ring: var(--ring);
-    --color-chart-1: var(--chart-1);
-    --color-chart-2: var(--chart-2);
-    --color-chart-3: var(--chart-3);
-    --color-chart-4: var(--chart-4);
-    --color-chart-5: var(--chart-5);
-    --color-sidebar: var(--sidebar);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-ring: var(--sidebar-ring);
+  /* Nazwy shadcn → bg-primary, text-muted-foreground… */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
 
-    /* Skala zaokrągleń shadcn (używana przez komponenty z presetu) */
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
+  /* Skala zaokrągleń shadcn (używana przez komponenty z presetu) */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 /* ============================================================
    4. Stałe wartości ze specu (nie zależą od motywu) → zwykłe @theme
    ============================================================ */
 @theme {
-    /* rounded-field / rounded-card / rounded-dialog */
-    --radius-field: 8px;   /* pola, chipy, plakietki, małe przyciski */
-    --radius-card: 12px;   /* karty */
-    --radius-dialog: 16px; /* karta wniosku, okna dialogowe */
+  /* rounded-field / rounded-card / rounded-dialog */
+  --radius-field: 8px; /* pola, chipy, plakietki, małe przyciski */
+  --radius-card: 12px; /* karty */
+  --radius-dialog: 16px; /* karta wniosku, okna dialogowe */
 
-    /* shadow-float – tylko elementy pływające */
-    --shadow-float: 0 8px 24px rgb(34 28 43 / 0.08);
+  /* shadow-float – tylko elementy pływające */
+  --shadow-float: 0 8px 24px rgb(34 28 43 / 0.08);
 
-    /* Typografia: text-greeting, text-title… (rozmiar + interlinia + waga) */
-    --text-greeting: 1.75rem;
-    --text-greeting--line-height: 2.25rem;
-    --text-greeting--font-weight: 600;
+  /* Typografia: text-greeting, text-title… (rozmiar + interlinia + waga) */
+  --text-greeting: 1.75rem;
+  --text-greeting--line-height: 2.25rem;
+  --text-greeting--font-weight: 600;
 
-    --text-title: 1.5rem;
-    --text-title--line-height: 2rem;
-    --text-title--font-weight: 600;
+  --text-title: 1.5rem;
+  --text-title--line-height: 2rem;
+  --text-title--font-weight: 600;
 
-    --text-heading: 1.125rem;
-    --text-heading--line-height: 1.625rem;
-    --text-heading--font-weight: 600;
+  --text-heading: 1.125rem;
+  --text-heading--line-height: 1.625rem;
+  --text-heading--font-weight: 600;
 
-    --text-card-title: 0.9375rem;
-    --text-card-title--line-height: 1.375rem;
-    --text-card-title--font-weight: 600;
+  --text-card-title: 0.9375rem;
+  --text-card-title--line-height: 1.375rem;
+  --text-card-title--font-weight: 600;
 
-    --text-body: 0.875rem;
-    --text-body--line-height: 1.375rem;
-    --text-body--font-weight: 400;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.375rem;
+  --text-body--font-weight: 400;
 
-    --text-body-strong: 0.875rem;
-    --text-body-strong--line-height: 1.375rem;
-    --text-body-strong--font-weight: 600;
+  --text-body-strong: 0.875rem;
+  --text-body-strong--line-height: 1.375rem;
+  --text-body-strong--font-weight: 600;
 
-    --text-label: 0.8125rem;
-    --text-label--line-height: 1.125rem;
-    --text-label--font-weight: 500;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.125rem;
+  --text-label--font-weight: 500;
 
-    --text-caption: 0.75rem;
-    --text-caption--line-height: 1rem;
-    --text-caption--font-weight: 400;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--font-weight: 400;
 
-    --text-figure: 1.625rem;
-    --text-figure--line-height: 2rem;
-    --text-figure--font-weight: 700;
+  --text-figure: 1.625rem;
+  --text-figure--line-height: 2rem;
+  --text-figure--font-weight: 700;
 }
 
 /* ============================================================
    5. Style bazowe
    ============================================================ */
 @layer base {
-    * {
-        @apply border-border;
-    }
-    html {
-        @apply font-sans tabular-nums;
-    }
-    body {
-        @apply bg-background text-body text-foreground;
-    }
-    /* Focus ze specu: 2 px brand, odstęp 2 px. Komponenty shadcn
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans tabular-nums;
+  }
+  body {
+    @apply bg-background text-body text-foreground;
+  }
+  /* Focus ze specu: 2 px brand, odstęp 2 px. Komponenty shadcn
        mają własny ring (outline-none), utilities nadpisują base. */
-    :focus-visible {
-        @apply outline-2 outline-offset-2 outline-ring;
-    }
-    button:not(:disabled),
-    [role="button"]:not(:disabled) {
-        cursor: pointer;
-    }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 }

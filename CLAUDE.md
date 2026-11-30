@@ -132,7 +132,15 @@ Do poprawy przy okazji (backend):
 - Rzeczywista odpowiedź API jest poprawna (JSON, enumy jako tekst), ale **schemat OpenAPI** (`/openapi/v1.json`, przykład w Scalarze) opisuje enumy jako liczby, a odpowiedź jako `text/plain`. Ważne przed generowaniem typów TS/Swift z OpenAPI. Do sprawdzenia i poprawy (konfiguracja JSON widziana przez OpenAPI, `[Produces("application/json")]`).
 - Trasa z tokenu `[controller]` pokazuje się jako `/api/Trades` (wielka litera). Ewentualnie `AddRouting(o => o.LowercaseUrls = true)`.
 
+- Lista transakcji, frontend etap E: `lib/api-client.ts` (`apiGet(path, schema, { signal })` + `ApiError`, walidacja Zod na granicy), `features/trades/` (`schema.ts`, `api.ts`, `queries.ts` z `tradeKeys` + `useTradesQuery`), `QueryClientProvider` (`staleTime` 30 s) i devtools w `main.tsx`, `.env.development` z `VITE_API_URL`. W `App.tsx` tymczasowy test (liczba trade'ów).
+
+Konwencje frontendu (ustalone):
+- Komunikacja z API tylko przez `lib/api-client.ts`, nigdy `fetch` w komponentach. Każda funkcja w `features/<nazwa>/`: `schema.ts` (Zod, typ przez `z.infer`), `api.ts`, `queries.ts` (query key factory per funkcja, nie globalny plik kluczy).
+- `tsconfig` ma `erasableSyntaxOnly`: bez parameter properties w klasach i bez `enum` z TS.
+- Importy bez rozszerzeń `.ts`/`.tsx`. Przed commitem `pnpm format` i `pnpm lint`.
+- Frontend najlepiej otwierać w osobnym oknie Ridera (folder `frontend/`), żeby działały Prettier przy zapisie i auto-importy.
+
 Następne kroki:
-1. Lista transakcji, frontend: etap E (`.env.development` z `VITE_API_URL`, TanStack Query, schemat Zod dla `TradeDto`, formatery kwot i dat w `lib/format.ts`) i etap F (tabela shadcn wg mockupu: Instrument + typ/dźwignia, Kierunek, Strategia, Otwarcie i zamknięcie + czas trwania, Wielkość, Śr. cena wejścia → wyjścia, Wynik netto + R, Dziennik). Użytkownik pisze sam. Tabela tymczasowo w `App.tsx`.
+1. Lista transakcji, frontend etap F: formatery w `lib/format.ts` (kwoty `+79,59 USDT`/`−63,27 USDT`, ceny, daty „21 paź, 09:14 → 12:26”, czas trwania „3 h 12 min”) i tabela shadcn wg mockupu ( Instrument + typ/dźwignia, Kierunek, Strategia, Otwarcie i zamknięcie + czas trwania, Wielkość, Śr. cena wejścia → wyjścia, Wynik netto + R, Dziennik). Użytkownik pisze sam. Tabela tymczasowo w `App.tsx`.
 2. Tagi: encja `Tag` z kolorem, relacja wiele do wielu z `Trade`, kolumna Dziennik z kropkami tagów.
 3. Layout aplikacji wg specu (sidebar 240 px, górny pasek z przełącznikiem motywu, routing) z pustymi widokami: Przegląd, Transakcje, Statystyki, Dziennik, Konta.

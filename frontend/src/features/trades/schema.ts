@@ -1,0 +1,22 @@
+import { z } from "zod"
+
+export const tradeSchema = z.object({
+  id: z.number(),
+  instrument: z.string(),
+  instrumentType: z.enum(["Spot", "Perpetual"]),
+  leverage: z.number().nullable(),
+  direction: z.enum(["Long", "Short"]),
+  quantity: z.number(),
+  entryPrice: z.number(),
+  exitPrice: z.number(),
+  stopLoss: z.number().nullable(),
+  netPnl: z.number(),
+  rMultiple: z.number().nullable(),
+  openedAt: z.iso.datetime().transform((value) => new Date(value)),
+  closedAt: z.iso.datetime().transform((value) => new Date(value)),
+  strategyName: z.string().nullable(),
+  note: z.string().nullable(),
+})
+
+export const tradeListSchema = z.array(tradeSchema)
+export type Trade = z.infer<typeof tradeSchema>
