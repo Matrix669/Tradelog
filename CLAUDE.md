@@ -46,9 +46,15 @@ Tradelog/                  ← root repo (jedno repo dla FE i BE, gałąź maste
 │   ├── Tradelog.slnx      ← solucja (otwierana w Riderze)
 │   └── Tradelog.Api/      ← ASP.NET Core Web API
 │       ├── Controllers/
-│       ├── Data/          ← AppDbContext
+│       ├── Data/          ← AppDbContext, DevSeedData
+│       ├── Dtos/          ← rekordy DTO (kontrakt API)
+│       ├── Models/        ← encje EF Core
 │       └── Migrations/    ← migracje EF Core (commitowane)
 ├── frontend/              ← Vite + React + shadcn
+│   └── src/
+│       ├── components/ui/ ← komponenty shadcn
+│       ├── features/      ← funkcje (np. trades/: schema, api, queries, components)
+│       └── lib/           ← api-client, format, utils
 ├── docs/
 │   └── design-spec.md     ← specyfikacja designu v2 (źródło prawdy dla UI)
 ├── docker-compose.yml     ← lokalny Postgres
@@ -113,34 +119,47 @@ pnpm lint
 
 ## Stan projektu
 
-Zrobione:
-- Web API (.NET 10, kontrolery, OpenAPI) działa.
-- Postgres w Dockerze, EF Core podłączony, migracja `Init` zastosowana.
-- Frontend z `shadcn create` (Vite) działa.
-- Repo git w roocie.
-- Tokeny ze specu w `frontend/src/index.css` (jasny i ciemny motyw, zmienne shadcn wskazują na tokeny ze specu, `@theme inline` dla kolorów, `rounded-field/card/dialog`, `shadow-float`, style tekstu `text-title`, `text-body`…), font Plus Jakarta Sans (fontsource).
+Ostatnia aktualizacja: 1.12.2026. Ostatni commit: `feat(frontend): API client and trades query with TanStack Query and Zod`.
 
-Do poprawy przy okazji:
-- Przycisk z presetu ma `rounded-2xl` i `h-8`, spec mówi 8 px i 40 px (poprawić przy komponentach przycisku).
-- `ThemeProvider` ma `defaultTheme="system"`, spec mówi jasny domyślny.
+### Zrobione
 
+Fundamenty:
+- Web API (.NET 10, kontrolery, OpenAPI + Scalar 3.2.1 pod `/scalar`), Postgres w Dockerze, EF Core podłączony.
 - CORS dla frontendu (origin z konfiguracji), usunięty `WeatherForecast`.
-- Lista transakcji, backend (etapy A–D): encje `Trade` i `Strategy` (1:N), migracja `AddTradesAndStrategies`, seed 14 trade'ów i 5 strategii, `TradeDto` i `GET /api/trades` (sortowanie po `ClosedAt` malejąco, `StrategyName` przez LEFT JOIN, `RMultiple` liczone w SQL). Scalar 3.2.1.
+- Frontend z `shadcn create` (Vite). Tokeny ze specu w `frontend/src/index.css` (jasny i ciemny motyw, zmienne shadcn wskazują na tokeny ze specu, `@theme inline` dla kolorów, `rounded-field/card/dialog`, `shadow-float`, style tekstu `text-title`, `text-body`…), font Plus Jakarta Sans.
 
-Do poprawy przy okazji (backend):
-- FK `Trades.StrategyId` bez `ON DELETE`: usunięcie używanej strategii skończy się błędem. Przy usuwaniu strategii: `OnDelete(DeleteBehavior.SetNull)` i nowa migracja.
-- Rzeczywista odpowiedź API jest poprawna (JSON, enumy jako tekst), ale **schemat OpenAPI** (`/openapi/v1.json`, przykład w Scalarze) opisuje enumy jako liczby, a odpowiedź jako `text/plain`. Ważne przed generowaniem typów TS/Swift z OpenAPI. Do sprawdzenia i poprawy (konfiguracja JSON widziana przez OpenAPI, `[Produces("application/json")]`).
-- Trasa z tokenu `[controller]` pokazuje się jako `/api/Trades` (wielka litera). Ewentualnie `AddRouting(o => o.LowercaseUrls = true)`.
+Lista transakcji, backend (etapy A–D):
+- Encje `Trade` i `Strategy` (1:N), migracja `AddTradesAndStrategies`, seed 14 trade'ów i 5 strategii.
+- `TradeDto` i `GET /api/trades` (sortowanie po `ClosedAt` malejąco, `StrategyName` przez LEFT JOIN, `RMultiple` liczone w SQL z `abs`, `null` bez SL lub gdy SL = cena wejścia).
 
-- Lista transakcji, frontend etap E: `lib/api-client.ts` (`apiGet(path, schema, { signal })` + `ApiError`, walidacja Zod na granicy), `features/trades/` (`schema.ts`, `api.ts`, `queries.ts` z `tradeKeys` + `useTradesQuery`), `QueryClientProvider` (`staleTime` 30 s) i devtools w `main.tsx`, `.env.development` z `VITE_API_URL`. W `App.tsx` tymczasowy test (liczba trade'ów).
+Lista transakcji, frontend etap E:
+- `lib/api-client.ts` (`apiGet(path, schema, { signal })` + `ApiError`, walidacja Zod na granicy).
+- `features/trades/`: `schema.ts` (`tradeSchema`, `tradeListSchema`, typ `Trade`), `api.ts` (`fetchTrades`), `queries.ts` (`tradeKeys` + `useTradesQuery`).
+- `QueryClientProvider` (`staleTime` 30 s) i React Query Devtools w `main.tsx`, `.env.development` z `VITE_API_URL`.
+- W `App.tsx` tymczasowy test (liczba trade'ów i pierwszy instrument). Do zastąpienia tabelą.
 
-Konwencje frontendu (ustalone):
+### Konwencje frontendu (ustalone)
 - Komunikacja z API tylko przez `lib/api-client.ts`, nigdy `fetch` w komponentach. Każda funkcja w `features/<nazwa>/`: `schema.ts` (Zod, typ przez `z.infer`), `api.ts`, `queries.ts` (query key factory per funkcja, nie globalny plik kluczy).
 - `tsconfig` ma `erasableSyntaxOnly`: bez parameter properties w klasach i bez `enum` z TS.
 - Importy bez rozszerzeń `.ts`/`.tsx`. Przed commitem `pnpm format` i `pnpm lint`.
 - Frontend najlepiej otwierać w osobnym oknie Ridera (folder `frontend/`), żeby działały Prettier przy zapisie i auto-importy.
+- Pliki `.env`, `.env.development`, `.env.production` frontendu są w repo i zawierają **tylko jawne wartości** (wszystko z `VITE_` trafia do przeglądarki). Lokalne nadpisania w `.env.local` / `.env.*.local` (ignorowane). **Sekrety wyłącznie w backendzie** (user-secrets w dev, zmienne środowiskowe lub menedżer sekretów na produkcji), nawet testowe. Frontend nigdy nie woła OKX bezpośrednio, tylko przez nasz backend.
 
-Następne kroki:
-1. Lista transakcji, frontend etap F: formatery w `lib/format.ts` (kwoty `+79,59 USDT`/`−63,27 USDT`, ceny, daty „21 paź, 09:14 → 12:26”, czas trwania „3 h 12 min”) i tabela shadcn wg mockupu ( Instrument + typ/dźwignia, Kierunek, Strategia, Otwarcie i zamknięcie + czas trwania, Wielkość, Śr. cena wejścia → wyjścia, Wynik netto + R, Dziennik). Użytkownik pisze sam. Tabela tymczasowo w `App.tsx`.
-2. Tagi: encja `Tag` z kolorem, relacja wiele do wielu z `Trade`, kolumna Dziennik z kropkami tagów.
-3. Layout aplikacji wg specu (sidebar 240 px, górny pasek z przełącznikiem motywu, routing) z pustymi widokami: Przegląd, Transakcje, Statystyki, Dziennik, Konta.
+### Do poprawy przy okazji
+Frontend:
+- Przycisk z presetu ma `rounded-2xl` i `h-8`, spec mówi 8 px i 40 px (poprawić przy komponentach przycisku).
+- `ThemeProvider` ma `defaultTheme="system"`, spec mówi jasny domyślny.
+
+Backend:
+- FK `Trades.StrategyId` bez `ON DELETE`: usunięcie używanej strategii skończy się błędem. Przy usuwaniu strategii: `OnDelete(DeleteBehavior.SetNull)` i nowa migracja.
+- Rzeczywista odpowiedź API jest poprawna (JSON, enumy jako tekst), ale **schemat OpenAPI** (`/openapi/v1.json`, przykład w Scalarze) opisuje enumy jako liczby, a odpowiedź jako `text/plain`. Ważne przed generowaniem typów TS/Swift z OpenAPI. Do sprawdzenia i poprawy (konfiguracja JSON widziana przez OpenAPI, `[Produces("application/json")]`).
+- Trasa z tokenu `[controller]` pokazuje się jako `/api/Trades` (wielka litera). Ewentualnie `AddRouting(o => o.LowercaseUrls = true)`.
+
+### Następne kroki (w tej kolejności)
+1. **Tabela transakcji (etap F)**, użytkownik pisze sam:
+   - formatery w `lib/format.ts`: kwoty `+79,59 USDT` / `−63,27 USDT` (prawdziwy minus U+2212, spacja tysięcy, przecinek), ceny (różna liczba miejsc: `66 863,5`, `0,19840`), daty „21 paź, 09:14 → 12:26” (druga data z dniem, gdy inny dzień), czas trwania „3 h 12 min”;
+   - komponent tabeli shadcn (`pnpm dlx shadcn@latest add table`, badge) wg mockupu: Instrument + „Perpetual, 10×”/„Spot”, Kierunek (plakietka Long/Short w `profit-soft`/`loss-soft`), Strategia („Brak” gdy null), Otwarcie i zamknięcie + czas trwania, Wielkość („0,15 BTC”, waluta z nazwy instrumentu), Śr. cena wejścia → wyjścia, Wynik netto + R (`text-profit`/`text-loss`, zawsze ze znakiem), Dziennik (fragment notatki albo „Dodaj notatkę” w `text-warning`);
+   - stany: ładowanie (skeleton), błąd, pusta lista (tekst ze specu);
+   - tabela w `features/trades/components/`, tymczasowo renderowana w `App.tsx`.
+2. **Layout aplikacji** wg specu: sidebar 240 px (logo, przycisk „Dodaj notatkę”, nawigacja Przegląd/Transakcje/Statystyki/Dziennik, Konta z kropkami, na dole status synchronizacji i profil), górny pasek (zakładki widoku, przełącznik motywu ☀/☾), treść max 1200 px, routing z pustymi widokami. Tabela trafia do widoku Transakcje. Poniżej 960 px sidebar chowa się pod ikonę menu. Użytkownik wspominał też o stopce: do ustalenia, bo spec jej nie przewiduje (dół sidebara pełni tę rolę).
+3. **Tagi**: encja `Tag` z kolorem, relacja wiele do wielu z `Trade`, kropki tagów w kolumnie Dziennik.
