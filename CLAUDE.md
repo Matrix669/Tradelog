@@ -140,6 +140,7 @@ Lista transakcji, frontend etap E:
 
 ### Konwencje frontendu (ustalone)
 - Komunikacja z API tylko przez `lib/api-client.ts`, nigdy `fetch` w komponentach. Każda funkcja w `features/<nazwa>/`: `schema.ts` (Zod, typ przez `z.infer`), `api.ts`, `queries.ts` (query key factory per funkcja, nie globalny plik kluczy).
+- Nazwy plików i folderów w kebab-case (`trades-table.tsx`, `use-trades.ts`), nazwy komponentów w kodzie w PascalCase (`export function TradesTable`). Komponent to płaski plik. Folder (`trades-table/trades-table.tsx`) dopiero wtedy, gdy komponent ma kilka plików (podkomponenty, testy). Bez plików `index.ts` (barreli). Komponenty domenowe w `features/<nazwa>/components/`, ogólne UI w `components/ui/` (shadcn). Grupujemy po funkcji, nie po podstronie.
 - `tsconfig` ma `erasableSyntaxOnly`: bez parameter properties w klasach i bez `enum` z TS.
 - Importy bez rozszerzeń `.ts`/`.tsx`. Przed commitem `pnpm format` i `pnpm lint`.
 - Frontend najlepiej otwierać w osobnym oknie Ridera (folder `frontend/`), żeby działały Prettier przy zapisie i auto-importy.

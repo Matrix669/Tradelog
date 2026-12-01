@@ -80,7 +80,7 @@
   --chart-4: oklch(0.508 0.118 165.612);
   --chart-5: oklch(0.432 0.095 166.913);
 
-  --radius: 0.625rem;
+  --radius: 0.625rem; /* 10px */
 
   --sidebar: var(--surface);
   --sidebar-foreground: var(--ink);
@@ -175,40 +175,40 @@
   --shadow-float: 0 8px 24px rgb(34 28 43 / 0.08);
 
   /* Typografia: text-greeting, text-title… (rozmiar + interlinia + waga) */
-  --text-greeting: 1.75rem;
-  --text-greeting--line-height: 2.25rem;
+  --text-greeting: 1.75rem; /* 28px */
+  --text-greeting--line-height: 2.25rem; /* 36px */
   --text-greeting--font-weight: 600;
 
-  --text-title: 1.5rem;
-  --text-title--line-height: 2rem;
+  --text-title: 1.5rem; /* 24px */
+  --text-title--line-height: 2rem; /* 32px */
   --text-title--font-weight: 600;
 
-  --text-heading: 1.125rem;
-  --text-heading--line-height: 1.625rem;
+  --text-heading: 1.125rem; /* 18px */
+  --text-heading--line-height: 1.625rem; /* 26px */
   --text-heading--font-weight: 600;
 
-  --text-card-title: 0.9375rem;
-  --text-card-title--line-height: 1.375rem;
+  --text-card-title: 0.9375rem; /* 15px */
+  --text-card-title--line-height: 1.375rem; /* 22px */
   --text-card-title--font-weight: 600;
 
-  --text-body: 0.875rem;
-  --text-body--line-height: 1.375rem;
+  --text-body: 0.875rem; /* 14px */
+  --text-body--line-height: 1.375rem; /* 22px */
   --text-body--font-weight: 400;
 
-  --text-body-strong: 0.875rem;
-  --text-body-strong--line-height: 1.375rem;
+  --text-body-strong: 0.875rem; /* 14px */
+  --text-body-strong--line-height: 1.375rem; /* 22px */
   --text-body-strong--font-weight: 600;
 
-  --text-label: 0.8125rem;
-  --text-label--line-height: 1.125rem;
+  --text-label: 0.8125rem; /* 13px */
+  --text-label--line-height: 1.125rem; /* 18px */
   --text-label--font-weight: 500;
 
-  --text-caption: 0.75rem;
-  --text-caption--line-height: 1rem;
+  --text-caption: 0.75rem; /* 12px */
+  --text-caption--line-height: 1rem; /* 16px */
   --text-caption--font-weight: 400;
 
-  --text-figure: 1.625rem;
-  --text-figure--line-height: 2rem;
+  --text-figure: 1.625rem; /* 26px */
+  --text-figure--line-height: 2rem; /* 32px */
   --text-figure--font-weight: 700;
 }
 
