@@ -7,6 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { formatPnl } from "@/lib/format"
 
 const TRADE_TABLE_HEADERS = [
   "Instrument",
@@ -23,14 +24,25 @@ export function TradeTable() {
   if (isPending) return <p className="p-6">Ładowanie…</p>
   if (error)
     return <p className="p-6 text-destructive">Błąd: {error.message}</p>
+  console.log(-63.27)
+  console.log(formatPnl(-63.27, "USDT"))
+  console.log("---")
+  console.log(1234.5)
+  console.log(formatPnl(1234.5, "USDT"))
+  console.log("---")
+  console.log(0)
+  console.log(formatPnl(0, "USDT"))
+  console.log("===")
 
   return (
     <div className="overflow-hidden rounded-card border">
       <Table className="">
         <TableHeader className="bg-muted [&_tr]:border-b-0">
-          <TableRow className="text-muted-foreground">
+          <TableRow>
             {TRADE_TABLE_HEADERS.map((item) => (
-              <TableHead key={item}>{item}</TableHead>
+              <TableHead key={item} className="font-bold text-muted-foreground">
+                {item}
+              </TableHead>
             ))}
           </TableRow>
         </TableHeader>
@@ -51,7 +63,10 @@ export function TradeTable() {
               <TableCell>
                 {item.entryPrice} → {item.exitPrice}
               </TableCell>
-              <TableCell>{item.netPnl}</TableCell>
+              <TableCell className="grid gap-1 text-right">
+                <span className="font-bold">{item.netPnl}</span>
+                <span>{item.rMultiple}</span>
+              </TableCell>
               <TableCell>{item.note}</TableCell>
             </TableRow>
           ))}
