@@ -21,6 +21,7 @@ import {
   getBaseAsset,
 } from "@/features/trades/instrument"
 import { cn } from "@/lib/utils"
+import { DirectionBadge } from "@/features/trades/components/direction-badge"
 
 const TRADE_TABLE_HEADERS = [
   "Instrument",
@@ -32,6 +33,7 @@ const TRADE_TABLE_HEADERS = [
   "Wynik netto",
   "Dziennik",
 ]
+
 export function TradeTable() {
   const { data, isPending, error } = useTradesQuery()
   if (isPending) return <p className="p-6">Ładowanie…</p>
@@ -70,7 +72,9 @@ export function TradeTable() {
                     {formatInstrumentType(item.instrumentType, item.leverage)}
                   </p>
                 </TableCell>
-                <TableCell>{item.direction}</TableCell>
+                <TableCell>
+                  <DirectionBadge direction={item.direction} />
+                </TableCell>
                 <TableCell>
                   {item.strategyName ?? (
                     <span className="text-muted-foreground">Brak</span>
