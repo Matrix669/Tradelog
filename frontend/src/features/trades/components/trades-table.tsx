@@ -22,8 +22,10 @@ import {
 } from "@/features/trades/instrument"
 import { cn } from "@/lib/utils"
 import { DirectionBadge } from "@/features/trades/components/direction-badge"
-import { PlusIcon } from "lucide-react"
+import { CircleAlert, PlusIcon, RotateCw } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
 
 const TRADE_TABLE_HEADERS = [
   { label: "Instrument" },
@@ -115,10 +117,29 @@ function TradesTableSkeleton() {
 }
 
 export function TradeTable() {
-  const { data, isPending, error } = useTradesQuery()
+  const { data, isPending, error, refetch } = useTradesQuery()
   if (isPending) return <TradesTableSkeleton />
-  if (error)
-    return <p className="p-6 text-destructive">Błąd: {error.message}</p>
+  if (!data)
+    return (
+      <div className="content grid place-content-center justify-items-center gap-2 rounded-card border bg-card py-12 text-center">
+        <CircleAlert className="size-6 text-warning" />
+        <h1 className="flex items-center gap-1 text-card-title">
+          Nie udało się pobrać transakcji
+        </h1>
+        <p className="text-muted-foreground">
+          Sprawdź połączenie i spróbuj ponownie
+        </p>
+        {import.meta.env.DEV && (
+          <p className="text-caption text-muted-foreground">
+            | DEV: {error?.message}
+          </p>
+        )}
+        <Button variant="outline" onClick={() => refetch()}>
+          <RotateCw className="size-4" />
+          Spróbuj ponownie
+        </Button>
+      </div>
+    )
 
   return (
     <div className="overflow-hidden rounded-card border">
