@@ -7,7 +7,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { countDecimals, formatPnl, formatPrice } from "@/lib/format"
+import {
+  countDecimals,
+  formatDateRange,
+  formatPnl,
+  formatPrice,
+} from "@/lib/format"
 
 const TRADE_TABLE_HEADERS = [
   "Instrument",
@@ -24,6 +29,16 @@ export function TradeTable() {
   if (isPending) return <p className="p-6">Ładowanie…</p>
   if (error)
     return <p className="p-6 text-destructive">Błąd: {error.message}</p>
+
+  console.log(
+    formatDateRange(new Date(2026, 9, 21, 9, 14), new Date(2026, 9, 21, 12, 26))
+  )
+  // "21 paź, 09:14 → 12:26"
+
+  console.log(
+    formatDateRange(new Date(2026, 9, 21, 23, 30), new Date(2026, 9, 22, 0, 30))
+  )
+  // "21 paź, 23:30 → 22 paź, 00:30"
 
   return (
     <div className="overflow-hidden rounded-card border">
@@ -54,7 +69,9 @@ export function TradeTable() {
                 </TableCell>
                 <TableCell>{item.direction}</TableCell>
                 <TableCell>{item.strategyName}</TableCell>
-                {/*<TableCell>{item.openedAt} {item.closedAt}</TableCell>*/}
+                <TableCell>
+                  {formatDateRange(item.openedAt, item.closedAt)}
+                </TableCell>
                 <TableCell />
                 <TableCell>{item.quantity}</TableCell>
                 <TableCell>

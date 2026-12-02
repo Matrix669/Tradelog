@@ -26,3 +26,29 @@ export function formatPrice(value: number, decimals: number): string {
   })
   return formatter.format(value)
 }
+
+function isSameDay(a: Date, b: Date): boolean {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  )
+}
+const dateTimeFormatter = new Intl.DateTimeFormat("pl-PL", {
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+})
+const timeFormatter = new Intl.DateTimeFormat("pl-PL", {
+  hour: "2-digit",
+  minute: "2-digit",
+})
+export function formatDateRange(start: Date, end: Date): string {
+  const startText = dateTimeFormatter.format(start)
+  const endText = isSameDay(start, end)
+    ? timeFormatter.format(end)
+    : dateTimeFormatter.format(end)
+
+  return `${startText} → ${endText}`
+}
