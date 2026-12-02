@@ -65,3 +65,14 @@ export function formatDuration(start: Date, end: Date): string {
   if (minutes === 0) return `${hours} h`
   return `${hours} h ${minutes} min`
 }
+
+const quantityFormatter = new Intl.NumberFormat("pl-PL", {
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 8,
+  useGrouping: "always",
+})
+
+export function formatQuantity(value: number, asset: string): string {
+  const formattedValue = quantityFormatter.format(value)
+  return `${formattedValue}\u00A0${asset}`
+}

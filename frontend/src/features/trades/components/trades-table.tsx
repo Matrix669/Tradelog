@@ -13,7 +13,12 @@ import {
   formatDuration,
   formatPnl,
   formatPrice,
+  formatQuantity,
 } from "@/lib/format"
+import {
+  formatInstrumentType,
+  getBaseAsset,
+} from "@/features/trades/instrument"
 
 const TRADE_TABLE_HEADERS = [
   "Instrument",
@@ -55,7 +60,7 @@ export function TradeTable() {
                 <TableCell className="px-2 py-4">
                   {item.instrument}
                   <p className="text-label text-muted-foreground">
-                    {item.instrumentType}, {item.leverage}
+                    {formatInstrumentType(item.instrumentType, item.leverage)}
                   </p>
                 </TableCell>
                 <TableCell>{item.direction}</TableCell>
@@ -66,7 +71,9 @@ export function TradeTable() {
                     {formatDuration(item.openedAt, item.closedAt)}
                   </p>
                 </TableCell>
-                <TableCell>{item.quantity}</TableCell>
+                <TableCell>
+                  {formatQuantity(item.quantity, getBaseAsset(item.instrument))}
+                </TableCell>
                 <TableCell>
                   {formatPrice(item.entryPrice, priceDecimals)} →{" "}
                   {formatPrice(item.exitPrice, priceDecimals)}
