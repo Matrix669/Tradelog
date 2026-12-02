@@ -23,6 +23,7 @@ import {
 import { cn } from "@/lib/utils"
 import { DirectionBadge } from "@/features/trades/components/direction-badge"
 import { PlusIcon } from "lucide-react"
+import { Skeleton } from "@/components/ui/skeleton"
 
 const TRADE_TABLE_HEADERS = [
   { label: "Instrument" },
@@ -30,35 +31,99 @@ const TRADE_TABLE_HEADERS = [
   { label: "Strategia" },
   { label: "Otwarcie i zamknięcie" },
   { label: "Wielkość", className: "text-right" },
-  { label: "Śr. cena wejścia → wyjścia" },
+  { label: "Śr. cena wejścia → wyjścia", className: "text-right" },
   { label: "Wynik netto", className: "text-right" },
   { label: "Dziennik" },
 ]
 
+function TradesTableHeader() {
+  return (
+    <TableHeader className="bg-muted [&_tr]:border-b-0">
+      <TableRow className="*:first:pl-4 *:last:pr-4">
+        {TRADE_TABLE_HEADERS.map((item) => (
+          <TableHead
+            key={item.label}
+            className={cn("text-label text-muted-foreground", item.className)}
+          >
+            {item.label}
+          </TableHead>
+        ))}
+      </TableRow>
+    </TableHeader>
+  )
+}
+
+const SKELETON_ROW_COUNT = 6
+
+type SkeletonStackProps = {
+  widths: string[]
+  alignEnd?: boolean
+}
+
+function SkeletonStack({ widths, alignEnd = false }: SkeletonStackProps) {
+  return (
+    <div className={cn("flex flex-col gap-1.5", alignEnd && "items-end")}>
+      {widths.map((width, index) => (
+        <Skeleton
+          key={index}
+          className={cn("rounded-field", index === 0 ? "h-4" : "h-3", width)}
+        />
+      ))}
+    </div>
+  )
+}
+
+function TradesTableSkeleton() {
+  return (
+    <div className="overflow-hidden rounded-card border">
+      <span className="sr-only">Ładowanie transakcji…</span>
+      <Table aria-hidden="true">
+        <TradesTableHeader />
+        <TableBody className="bg-card">
+          {Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
+            <TableRow key={index} className="hover:bg-transparent">
+              <TableCell className="p-4">
+                <SkeletonStack widths={["w-32", "w-20"]} />
+              </TableCell>
+              <TableCell>
+                <Skeleton className="h-5 w-12 rounded-field" />
+              </TableCell>
+              <TableCell>
+                <SkeletonStack widths={["w-36"]} />
+              </TableCell>
+              <TableCell>
+                <SkeletonStack widths={["w-40", "w-16"]} />
+              </TableCell>
+              <TableCell>
+                <SkeletonStack widths={["w-16"]} alignEnd />
+              </TableCell>
+              <TableCell>
+                <SkeletonStack widths={["w-36"]} alignEnd />
+              </TableCell>
+              <TableCell>
+                <SkeletonStack widths={["w-24", "w-10"]} alignEnd />
+              </TableCell>
+              <TableCell>
+                <SkeletonStack widths={["w-44"]} />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  )
+}
+
 export function TradeTable() {
   const { data, isPending, error } = useTradesQuery()
-  if (isPending) return <p className="p-6">Ładowanie…</p>
+  if (isPending) return <TradesTableSkeleton />
   if (error)
     return <p className="p-6 text-destructive">Błąd: {error.message}</p>
 
   return (
     <div className="overflow-hidden rounded-card border">
       <Table>
-        <TableHeader className="bg-muted [&_tr]:border-b-0">
-          <TableRow className="*:first:pl-4 *:last:pr-4">
-            {TRADE_TABLE_HEADERS.map((item) => (
-              <TableHead
-                key={item.label}
-                className={cn(
-                  "text-label text-muted-foreground",
-                  item.className
-                )}
-              >
-                {item.label}
-              </TableHead>
-            ))}
-          </TableRow>
-        </TableHeader>
+        <TradesTableHeader />
         <TableBody className="bg-card">
           {data.map((item) => {
             const priceDecimals = Math.max(
