@@ -14,11 +14,13 @@ import {
   formatPnl,
   formatPrice,
   formatQuantity,
+  formatR,
 } from "@/lib/format"
 import {
   formatInstrumentType,
   getBaseAsset,
 } from "@/features/trades/instrument"
+import { cn } from "@/lib/utils"
 
 const TRADE_TABLE_HEADERS = [
   "Instrument",
@@ -38,11 +40,14 @@ export function TradeTable() {
 
   return (
     <div className="overflow-hidden rounded-card border">
-      <Table className="">
+      <Table>
         <TableHeader className="bg-muted [&_tr]:border-b-0">
-          <TableRow>
+          <TableRow className="*:first:pl-4 *:last:pr-4">
             {TRADE_TABLE_HEADERS.map((item) => (
-              <TableHead key={item} className="font-bold text-muted-foreground">
+              <TableHead
+                key={item}
+                className="text-label text-muted-foreground"
+              >
                 {item}
               </TableHead>
             ))}
@@ -55,16 +60,22 @@ export function TradeTable() {
               countDecimals(item.exitPrice)
             )
 
+            const isProfit = item.netPnl > 0
+            const isLoss = item.netPnl < 0
             return (
               <TableRow key={item.id}>
-                <TableCell className="px-2 py-4">
+                <TableCell className="p-4">
                   {item.instrument}
-                  <p className="text-label text-muted-foreground">
+                  <p className="text-caption text-muted-foreground">
                     {formatInstrumentType(item.instrumentType, item.leverage)}
                   </p>
                 </TableCell>
                 <TableCell>{item.direction}</TableCell>
-                <TableCell>{item.strategyName}</TableCell>
+                <TableCell>
+                  {item.strategyName ?? (
+                    <span className="text-muted-foreground">Brak</span>
+                  )}
+                </TableCell>
                 <TableCell>
                   {formatDateRange(item.openedAt, item.closedAt)}
                   <p className="text-label text-muted-foreground">
@@ -79,9 +90,19 @@ export function TradeTable() {
                   {formatPrice(item.exitPrice, priceDecimals)}
                 </TableCell>
                 <TableCell>
-                  <div className="grid gap-1 text-right">
-                    <span className="font-bold">{formatPnl(item.netPnl)}</span>
-                    <span>{item.rMultiple}</span>
+                  <div
+                    className={cn(
+                      "grid gap-1 text-right",
+                      isProfit && "text-profit",
+                      isLoss && "text-loss"
+                    )}
+                  >
+                    <span className="text-body-strong">
+                      {formatPnl(item.netPnl)}
+                    </span>
+                    <span className="text-caption">
+                      {formatR(item.rMultiple)}
+                    </span>
                   </div>
                 </TableCell>
                 <TableCell>{item.note}</TableCell>

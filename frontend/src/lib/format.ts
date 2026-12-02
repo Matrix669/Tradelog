@@ -76,3 +76,17 @@ export function formatQuantity(value: number, asset: string): string {
   const formattedValue = quantityFormatter.format(value)
   return `${formattedValue}\u00A0${asset}`
 }
+
+const rFormatter = new Intl.NumberFormat("pl-PL", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+  signDisplay: "exceptZero",
+  useGrouping: "always",
+})
+
+export function formatR(value: number | null): string {
+  if (value === null) return "—"
+  const formattedValue = rFormatter.format(value)
+  const withMinus = formattedValue.replace("-", "\u2212")
+  return `${withMinus}\u00A0R`
+}
