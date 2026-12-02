@@ -22,10 +22,18 @@ import {
 } from "@/features/trades/instrument"
 import { cn } from "@/lib/utils"
 import { DirectionBadge } from "@/features/trades/components/direction-badge"
-import { CircleAlert, PlusIcon, RotateCw } from "lucide-react"
+import { ChartCandlestick, CircleAlert, PlusIcon, RotateCw } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Button } from "@/components/ui/button"
-import { Spinner } from "@/components/ui/spinner"
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty"
+import type { Trade } from "@/features/trades/schema"
 
 const TRADE_TABLE_HEADERS = [
   { label: "Instrument" },
@@ -121,32 +129,58 @@ export function TradeTable() {
   if (isPending) return <TradesTableSkeleton />
   if (!data)
     return (
-      <div className="content grid place-content-center justify-items-center gap-2 rounded-card border bg-card py-12 text-center">
-        <CircleAlert className="size-6 text-warning" />
-        <h1 className="flex items-center gap-1 text-card-title">
-          Nie udało się pobrać transakcji
-        </h1>
-        <p className="text-muted-foreground">
-          Sprawdź połączenie i spróbuj ponownie
-        </p>
-        {import.meta.env.DEV && (
-          <p className="text-caption text-muted-foreground">
-            | DEV: {error?.message}
-          </p>
-        )}
-        <Button variant="outline" onClick={() => refetch()}>
-          <RotateCw className="size-4" />
-          Spróbuj ponownie
-        </Button>
-      </div>
+      <Empty className="rounded-card border border-solid bg-card py-12 text-center">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <CircleAlert className="size-6 text-warning" />
+          </EmptyMedia>
+          <EmptyTitle className="text-card-title">
+            Nie udało się pobrać transakcji
+          </EmptyTitle>
+          <EmptyDescription className="text-muted-foreground">
+            Sprawdź połączenie i spróbuj ponownie
+          </EmptyDescription>
+          {import.meta.env.DEV && (
+            <EmptyDescription className="text-caption">
+              | DEV: {error?.message}
+            </EmptyDescription>
+          )}
+        </EmptyHeader>
+        <EmptyContent>
+          <Button variant="outline" onClick={() => refetch()}>
+            <RotateCw className="size-4" />
+            Spróbuj ponownie
+          </Button>
+        </EmptyContent>
+      </Empty>
     )
+
+  const trades: Trade[] = []
+
+  if (trades.length === 0) {
+    return (
+      <Empty className="rounded-card border border-solid bg-card">
+        <EmptyHeader>
+          <EmptyMedia variant="icon" className="bg-brand-soft text-brand">
+            <ChartCandlestick />
+          </EmptyMedia>
+          <EmptyTitle className="text-card-title">
+            Nie masz jeszcze transakcji
+          </EmptyTitle>
+          <EmptyDescription>
+            Podłącz konto giełdy, a pobierzemy historię z ostatnich 3 miesięcy
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    )
+  }
 
   return (
     <div className="overflow-hidden rounded-card border">
       <Table>
         <TradesTableHeader />
         <TableBody className="bg-card">
-          {data.map((item) => {
+          {trades.map((item) => {
             const priceDecimals = Math.max(
               countDecimals(item.entryPrice),
               countDecimals(item.exitPrice)
