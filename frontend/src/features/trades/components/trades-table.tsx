@@ -155,9 +155,7 @@ export function TradeTable() {
       </Empty>
     )
 
-  const trades: Trade[] = []
-
-  if (trades.length === 0) {
+  if (data.length === 0) {
     return (
       <Empty className="rounded-card border border-solid bg-card">
         <EmptyHeader>
@@ -180,7 +178,7 @@ export function TradeTable() {
       <Table>
         <TradesTableHeader />
         <TableBody className="bg-card">
-          {trades.map((item) => {
+          {data.map((item) => {
             const priceDecimals = Math.max(
               countDecimals(item.entryPrice),
               countDecimals(item.exitPrice)
