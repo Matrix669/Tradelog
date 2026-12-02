@@ -7,7 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { formatPnl } from "@/lib/format"
+import { countDecimals, formatPnl, formatPrice } from "@/lib/format"
 
 const TRADE_TABLE_HEADERS = [
   "Instrument",
@@ -24,15 +24,6 @@ export function TradeTable() {
   if (isPending) return <p className="p-6">Ładowanie…</p>
   if (error)
     return <p className="p-6 text-destructive">Błąd: {error.message}</p>
-  console.log(-63.27)
-  console.log(formatPnl(-63.27, "USDT"))
-  console.log("---")
-  console.log(1234.5)
-  console.log(formatPnl(1234.5, "USDT"))
-  console.log("---")
-  console.log(0)
-  console.log(formatPnl(0, "USDT"))
-  console.log("===")
 
   return (
     <div className="overflow-hidden rounded-card border">
@@ -47,29 +38,39 @@ export function TradeTable() {
           </TableRow>
         </TableHeader>
         <TableBody className="bg-card">
-          {data.map((item) => (
-            <TableRow key={item.id}>
-              <TableCell className="px-2 py-4">
-                {item.instrument}
-                <p className="text-ink-muted">
-                  {item.instrumentType}, {item.leverage}
-                </p>
-              </TableCell>
-              <TableCell>{item.direction}</TableCell>
-              <TableCell>{item.strategyName}</TableCell>
-              {/*<TableCell>{item.openedAt} {item.closedAt}</TableCell>*/}
-              <TableCell />
-              <TableCell>{item.quantity}</TableCell>
-              <TableCell>
-                {item.entryPrice} → {item.exitPrice}
-              </TableCell>
-              <TableCell className="grid gap-1 text-right">
-                <span className="font-bold">{item.netPnl}</span>
-                <span>{item.rMultiple}</span>
-              </TableCell>
-              <TableCell>{item.note}</TableCell>
-            </TableRow>
-          ))}
+          {data.map((item) => {
+            const priceDecimals = Math.max(
+              countDecimals(item.entryPrice),
+              countDecimals(item.exitPrice)
+            )
+
+            return (
+              <TableRow key={item.id}>
+                <TableCell className="px-2 py-4">
+                  {item.instrument}
+                  <p className="text-muted-foreground">
+                    {item.instrumentType}, {item.leverage}
+                  </p>
+                </TableCell>
+                <TableCell>{item.direction}</TableCell>
+                <TableCell>{item.strategyName}</TableCell>
+                {/*<TableCell>{item.openedAt} {item.closedAt}</TableCell>*/}
+                <TableCell />
+                <TableCell>{item.quantity}</TableCell>
+                <TableCell>
+                  {formatPrice(item.entryPrice, priceDecimals)} →{" "}
+                  {formatPrice(item.exitPrice, priceDecimals)}
+                </TableCell>
+                <TableCell>
+                  <div className="grid gap-1 text-right">
+                    <span className="font-bold">{formatPnl(item.netPnl)}</span>
+                    <span>{item.rMultiple}</span>
+                  </div>
+                </TableCell>
+                <TableCell>{item.note}</TableCell>
+              </TableRow>
+            )
+          })}
         </TableBody>
       </Table>
     </div>
