@@ -119,7 +119,7 @@ pnpm lint
 
 ## Stan projektu
 
-Ostatnia aktualizacja: 1.12.2026. Ostatni commit: `feat(frontend): API client and trades query with TanStack Query and Zod`.
+Ostatnia aktualizacja: 2.12.2026. Ostatni commit: `feat(frontend): delete test code in trades table` (koniec etapu F).
 
 ### Zrobione
 
@@ -136,11 +136,24 @@ Lista transakcji, frontend etap E:
 - `lib/api-client.ts` (`apiGet(path, schema, { signal })` + `ApiError`, walidacja Zod na granicy).
 - `features/trades/`: `schema.ts` (`tradeSchema`, `tradeListSchema`, typ `Trade`), `api.ts` (`fetchTrades`), `queries.ts` (`tradeKeys` + `useTradesQuery`).
 - `QueryClientProvider` (`staleTime` 30 s) i React Query Devtools w `main.tsx`, `.env.development` z `VITE_API_URL`.
-- W `App.tsx` tymczasowy test (liczba trade'ów i pierwszy instrument). Do zastąpienia tabelą.
+
+Lista transakcji, frontend etap F (tabela):
+- `lib/format.ts` (ogólne formatery, `pl-PL`, `useGrouping: "always"`, minus U+2212, twarda spacja U+00A0 przed jednostką): `formatPnl` (`+79,59 USDT`, zero bez znaku), `formatR` (`+1,8 R`, `null` → `—`), `formatPrice(value, decimals)` + `countDecimals`, `formatQuantity` (`0,15 BTC`), `formatDateRange` („21 paź, 09:14 → 12:26”, dzień przy końcu tylko gdy inny, porównanie w czasie lokalnym), `formatDuration` (`45 min`, `3 h`, `3 h 12 min`, `1 d 2 h`).
+- `features/trades/instrument.ts` (wiedza domenowa o nazwach OKX): `getBaseAsset` (`BTC-USDT-SWAP` → `BTC`), `formatInstrumentType` (`Perpetual, 10×` / `Spot`).
+- Precyzja cen: wspólna dla pary wejście/wyjście, `Math.max(countDecimals(entry), countDecimals(exit))`. Tymczasowo, docelowo z `tickSz` instrumentu z OKX (wymieni się tylko wyliczenie `priceDecimals`).
+- `features/trades/components/trades-table.tsx` (shadcn `table`), renderowana w `App.tsx`: nagłówki z tablicy obiektów `{ label, className }` w wydzielonym `TradesTableHeader`, kolumny liczbowe do prawej, padding krawędzi przez `*:first:pl-4 *:last:pr-4` na wierszu, PnL i R w `text-profit`/`text-loss` (zero bez koloru, kolorowe R jak na mockupie), strategia „Brak” w `text-muted-foreground`, notatka ucięta (`max-w-56 truncate`) albo „+ Dodaj notatkę” w `text-warning` (na razie bez akcji).
+- `direction-badge.tsx`: `DirectionBadge` na shadcn `Badge`, mapa `Record<Trade["direction"], string>` (`bg-profit-soft text-profit` / `bg-loss-soft text-loss`, `rounded-field`).
+- Stany: `TradesTableSkeleton` (shadcn `skeleton`, `bg-muted` = `surface-muted`, `aria-hidden` + `sr-only`), błąd i pusta lista na shadcn `Empty` w karcie (`rounded-card border border-solid bg-card`). Kolejność: `isPending` → skeleton, `!data` → błąd z „Spróbuj ponownie” (`refetch()`, `error.message` tylko gdy `import.meta.env.DEV`), `data.length === 0` → pusta lista (ikona w `bg-brand-soft text-brand`), dalej tabela.
 
 ### Konwencje frontendu (ustalone)
 - Komunikacja z API tylko przez `lib/api-client.ts`, nigdy `fetch` w komponentach. Każda funkcja w `features/<nazwa>/`: `schema.ts` (Zod, typ przez `z.infer`), `api.ts`, `queries.ts` (query key factory per funkcja, nie globalny plik kluczy).
 - Nazwy plików i folderów w kebab-case (`trades-table.tsx`, `use-trades.ts`), nazwy komponentów w kodzie w PascalCase (`export function TradesTable`). Komponent to płaski plik. Folder (`trades-table/trades-table.tsx`) dopiero wtedy, gdy komponent ma kilka plików (podkomponenty, testy). Bez plików `index.ts` (barreli). Komponenty domenowe w `features/<nazwa>/components/`, ogólne UI w `components/ui/` (shadcn). Grupujemy po funkcji, nie po podstronie.
+- `lib/format.ts` tylko ogólne formatery (liczba/data → tekst, bez wiedzy o tradingu). Logika domenowa (np. parsowanie nazw instrumentów) w `features/<nazwa>/`. Formatter `Intl` ze stałymi opcjami tworzymy raz, na poziomie modułu.
+- Tabele: na elementach tabeli (`table`, `thead`, `tr`, `td`) nie zmieniamy `display` (flex/grid tylko na `div` w komórce) i nie dajemy paddingu na `thead`/`tr` (tylko na komórki). Domyślne klasy shadcn nadpisujemy w tym samym wariancie, w którym są zdefiniowane (np. `[&_tr]:border-b-0` na `TableHeader`).
+- Klasy Tailwinda zawsze jako pełne stringi w kodzie (`"w-28"`), nigdy składane w runtime (`` `w-${n}` ``).
+- Zieleń i czerwień (`profit`/`loss`, także `destructive`, które wskazuje na `loss`) tylko dla wyniku. Błędy i ostrzeżenia w `text-warning` albo neutralnie.
+- Stany zapytań: błąd sprawdzamy jako `!data` po `isPending`, nie `if (error)`, żeby nieudane odświeżenie w tle nie chowało istniejących danych. W v5 `refetch` bez danych wraca do `pending` (pokazuje się skeleton).
+- Błąd pobierania danych pokazujemy w miejscu treści (`Empty`), toasty (shadcn `sonner`) tylko dla wyników akcji użytkownika (mutacji).
 - `tsconfig` ma `erasableSyntaxOnly`: bez parameter properties w klasach i bez `enum` z TS.
 - Importy bez rozszerzeń `.ts`/`.tsx`. Przed commitem `pnpm format` i `pnpm lint`.
 - Frontend najlepiej otwierać w osobnym oknie Ridera (folder `frontend/`), żeby działały Prettier przy zapisie i auto-importy.
@@ -150,6 +163,10 @@ Lista transakcji, frontend etap E:
 Frontend:
 - Przycisk z presetu ma `rounded-2xl` i `h-8`, spec mówi 8 px i 40 px (poprawić przy komponentach przycisku).
 - `ThemeProvider` ma `defaultTheme="system"`, spec mówi jasny domyślny.
+- Komponent tabeli nazywa się `TradeTable`, a plik `trades-table.tsx`: zmienić na `TradesTable` (także import w `App.tsx`).
+- `formatInstrumentType(type: string, leverage?: number | null)`: lepiej typy ze schematu (`Trade["instrumentType"]`, `Trade["leverage"]`) i jawny typ zwracany.
+- `components/ui/spinner.tsx` nieużywany (zostawiony np. na przycisk zapisu notatki).
+- Wiersz tabeli: spec mówi 52 px, nagłówek etykiety w `text-label`. Sprawdzić przy layoucie, czy wysokość się zgadza.
 
 Backend:
 - FK `Trades.StrategyId` bez `ON DELETE`: usunięcie używanej strategii skończy się błędem. Przy usuwaniu strategii: `OnDelete(DeleteBehavior.SetNull)` i nowa migracja.
@@ -157,10 +174,10 @@ Backend:
 - Trasa z tokenu `[controller]` pokazuje się jako `/api/Trades` (wielka litera). Ewentualnie `AddRouting(o => o.LowercaseUrls = true)`.
 
 ### Następne kroki (w tej kolejności)
-1. **Tabela transakcji (etap F)**, użytkownik pisze sam:
-   - formatery w `lib/format.ts`: kwoty `+79,59 USDT` / `−63,27 USDT` (prawdziwy minus U+2212, spacja tysięcy, przecinek), ceny (różna liczba miejsc: `66 863,5`, `0,19840`), daty „21 paź, 09:14 → 12:26” (druga data z dniem, gdy inny dzień), czas trwania „3 h 12 min”;
-   - komponent tabeli shadcn (`pnpm dlx shadcn@latest add table`, badge) wg mockupu: Instrument + „Perpetual, 10×”/„Spot”, Kierunek (plakietka Long/Short w `profit-soft`/`loss-soft`), Strategia („Brak” gdy null), Otwarcie i zamknięcie + czas trwania, Wielkość („0,15 BTC”, waluta z nazwy instrumentu), Śr. cena wejścia → wyjścia, Wynik netto + R (`text-profit`/`text-loss`, zawsze ze znakiem), Dziennik (fragment notatki albo „Dodaj notatkę” w `text-warning`);
-   - stany: ładowanie (skeleton), błąd, pusta lista (tekst ze specu);
-   - tabela w `features/trades/components/`, tymczasowo renderowana w `App.tsx`.
-2. **Layout aplikacji** wg specu: sidebar 240 px (logo, przycisk „Dodaj notatkę”, nawigacja Przegląd/Transakcje/Statystyki/Dziennik, Konta z kropkami, na dole status synchronizacji i profil), górny pasek (zakładki widoku, przełącznik motywu ☀/☾), treść max 1200 px, routing z pustymi widokami. Tabela trafia do widoku Transakcje. Poniżej 960 px sidebar chowa się pod ikonę menu. Użytkownik wspominał też o stopce: do ustalenia, bo spec jej nie przewiduje (dół sidebara pełni tę rolę).
-3. **Tagi**: encja `Tag` z kolorem, relacja wiele do wielu z `Trade`, kropki tagów w kolumnie Dziennik.
+1. **Layout aplikacji** wg specu: sidebar 240 px (logo, przycisk „Dodaj notatkę”, nawigacja Przegląd/Transakcje/Statystyki/Dziennik, Konta z kropkami, na dole status synchronizacji i profil), górny pasek (zakładki widoku, przełącznik motywu ☀/☾), treść max 1200 px, routing z pustymi widokami. Tabela trafia do widoku Transakcje. Poniżej 960 px sidebar chowa się pod ikonę menu. Użytkownik wspominał też o stopce: do ustalenia, bo spec jej nie przewiduje (dół sidebara pełni tę rolę).
+2. **Tagi**: encja `Tag` z kolorem, relacja wiele do wielu z `Trade`, kropki tagów w kolumnie Dziennik. Mockup pokazuje w Dzienniku same tagi, spec tagi + fragment notatki w jednej linii. Decyzja przy tagach.
+
+Później (bez ustalonej kolejności):
+- **Drawer „Notatka do transakcji”** (wg mockupu: karta transakcji, nastrój 5 ikon, strategia, ocena 5 kropek, tagi, notatka, zrzut ekranu, „Ctrl + Enter zapisuje”). Pierwsza mutacja (`useMutation`), razem z nią toasty (`pnpm dlx shadcn@latest add sonner`). „Dodaj notatkę” w tabeli staje się wtedy `<button>`.
+- **Filtry, sortowanie i paginacja** w widoku Transakcje: wtedy przejście na TanStack Table (`@tanstack/react-table`, v9, `latest` 9.3.1 w dniu sprawdzenia; tutoriale w sieci są często pod v8). Struktura wg przewodnika shadcn Data Table: `trades-columns.tsx` w `features/trades/components/`, ogólny `components/data-table.tsx`.
+- **Integracja z OKX**: precyzja cen z `tickSz` instrumentu zamiast `countDecimals`.
