@@ -52,3 +52,16 @@ export function formatDateRange(start: Date, end: Date): string {
 
   return `${startText} → ${endText}`
 }
+
+export function formatDuration(start: Date, end: Date): string {
+  const diffMs = end.getTime() - start.getTime()
+  const totalMinutes = Math.floor(diffMs / 60_000)
+  const days = Math.floor(totalMinutes / 1440)
+  const hours = Math.floor(totalMinutes / 60) % 24
+  const minutes = totalMinutes % 60
+
+  if (days > 0) return `${days}\u00A0d ${hours}\u00A0h`
+  if (hours === 0) return `${minutes} min`
+  if (minutes === 0) return `${hours} h`
+  return `${hours} h ${minutes} min`
+}
