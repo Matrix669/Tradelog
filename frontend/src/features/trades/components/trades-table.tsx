@@ -22,16 +22,17 @@ import {
 } from "@/features/trades/instrument"
 import { cn } from "@/lib/utils"
 import { DirectionBadge } from "@/features/trades/components/direction-badge"
+import { PlusIcon } from "lucide-react"
 
 const TRADE_TABLE_HEADERS = [
-  "Instrument",
-  "Kierunek",
-  "Strategia",
-  "Otwarcie i zamknięcie",
-  "Wielkość",
-  "Śr. cena wejścia → wyjścia",
-  "Wynik netto",
-  "Dziennik",
+  { label: "Instrument" },
+  { label: "Kierunek" },
+  { label: "Strategia" },
+  { label: "Otwarcie i zamknięcie" },
+  { label: "Wielkość", className: "text-right" },
+  { label: "Śr. cena wejścia → wyjścia" },
+  { label: "Wynik netto", className: "text-right" },
+  { label: "Dziennik" },
 ]
 
 export function TradeTable() {
@@ -47,10 +48,13 @@ export function TradeTable() {
           <TableRow className="*:first:pl-4 *:last:pr-4">
             {TRADE_TABLE_HEADERS.map((item) => (
               <TableHead
-                key={item}
-                className="text-label text-muted-foreground"
+                key={item.label}
+                className={cn(
+                  "text-label text-muted-foreground",
+                  item.className
+                )}
               >
-                {item}
+                {item.label}
               </TableHead>
             ))}
           </TableRow>
@@ -86,10 +90,10 @@ export function TradeTable() {
                     {formatDuration(item.openedAt, item.closedAt)}
                   </p>
                 </TableCell>
-                <TableCell>
+                <TableCell className="text-right">
                   {formatQuantity(item.quantity, getBaseAsset(item.instrument))}
                 </TableCell>
-                <TableCell>
+                <TableCell className="text-right">
                   {formatPrice(item.entryPrice, priceDecimals)} →{" "}
                   {formatPrice(item.exitPrice, priceDecimals)}
                 </TableCell>
@@ -109,7 +113,15 @@ export function TradeTable() {
                     </span>
                   </div>
                 </TableCell>
-                <TableCell>{item.note}</TableCell>
+                <TableCell>
+                  <div className="max-w-56 truncate">
+                    {item.note ?? (
+                      <span className="flex items-center gap-1 text-body-strong text-warning">
+                        <PlusIcon className="size-4" /> Dodaj notatkę
+                      </span>
+                    )}
+                  </div>
+                </TableCell>
               </TableRow>
             )
           })}
