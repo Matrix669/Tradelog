@@ -33,7 +33,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
-import type { Trade } from "@/features/trades/schema"
 
 const TRADE_TABLE_HEADERS = [
   { label: "Instrument" },
@@ -124,7 +123,7 @@ function TradesTableSkeleton() {
   )
 }
 
-export function TradeTable() {
+export function TradesTable() {
   const { data, isPending, error, refetch } = useTradesQuery()
   if (isPending) return <TradesTableSkeleton />
   if (!data)
