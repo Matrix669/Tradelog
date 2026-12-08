@@ -1,5 +1,6 @@
 import { Fragment } from "react"
 import { Link, useMatches } from "react-router"
+import { Slash } from "lucide-react"
 import { z } from "zod"
 import {
   Breadcrumb,
@@ -40,7 +41,11 @@ export function AppBreadcrumbs() {
                   </BreadcrumbLink>
                 )}
               </BreadcrumbItem>
-              {!isLast && <BreadcrumbSeparator />}
+              {!isLast && (
+                <BreadcrumbSeparator className="text-muted-foreground/60">
+                  <Slash />
+                </BreadcrumbSeparator>
+              )}
             </Fragment>
           )
         })}
