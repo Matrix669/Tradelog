@@ -210,6 +210,9 @@
   --text-figure: 1.625rem; /* 26px */
   --text-figure--line-height: 2rem; /* 32px */
   --text-figure--font-weight: 700;
+  
+  /* Breakpoints */
+  --breakpoint-sidebar: 60rem; /* 960px */
 }
 
 /* ============================================================
