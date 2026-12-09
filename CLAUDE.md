@@ -52,9 +52,14 @@ Tradelog/                  ← root repo (jedno repo dla FE i BE, gałąź maste
 │       └── Migrations/    ← migracje EF Core (commitowane)
 ├── frontend/              ← Vite + React + shadcn
 │   └── src/
-│       ├── components/ui/ ← komponenty shadcn
+│       ├── components/
+│       │   ├── ui/        ← komponenty shadcn (część z ręcznymi zmianami, patrz konwencje)
+│       │   └── layout/    ← layout aplikacji (sidebar, górny pasek, breadcrumbs, PageContainer)
 │       ├── features/      ← funkcje (np. trades/: schema, api, queries, components)
-│       └── lib/           ← api-client, format, utils
+│       ├── hooks/         ← ogólne hooki (use-mobile)
+│       ├── pages/         ← widoki tras (cienka warstwa składająca komponenty z features/)
+│       ├── lib/           ← api-client, format, utils (skonfigurowany `cn`)
+│       └── router.tsx     ← definicja tras (React Router 8)
 ├── docs/
 │   └── design-spec.md     ← specyfikacja designu v2 (źródło prawdy dla UI)
 ├── docker-compose.yml     ← lokalny Postgres
@@ -119,7 +124,7 @@ pnpm lint
 
 ## Stan projektu
 
-Ostatnia aktualizacja: 2.12.2026. Ostatni commit: `feat(frontend): delete test code in trades table` (koniec etapu F).
+Ostatnia aktualizacja: 9.12.2026. Ostatni commit: `style(frontend): finish layout styling, register spec tokens in cn` (koniec kroku „Layout i routing”).
 
 ### Zrobione
 
@@ -141,9 +146,21 @@ Lista transakcji, frontend etap F (tabela):
 - `lib/format.ts` (ogólne formatery, `pl-PL`, `useGrouping: "always"`, minus U+2212, twarda spacja U+00A0 przed jednostką): `formatPnl` (`+79,59 USDT`, zero bez znaku), `formatR` (`+1,8 R`, `null` → `—`), `formatPrice(value, decimals)` + `countDecimals`, `formatQuantity` (`0,15 BTC`), `formatDateRange` („21 paź, 09:14 → 12:26”, dzień przy końcu tylko gdy inny, porównanie w czasie lokalnym), `formatDuration` (`45 min`, `3 h`, `3 h 12 min`, `1 d 2 h`).
 - `features/trades/instrument.ts` (wiedza domenowa o nazwach OKX): `getBaseAsset` (`BTC-USDT-SWAP` → `BTC`), `formatInstrumentType` (`Perpetual, 10×` / `Spot`).
 - Precyzja cen: wspólna dla pary wejście/wyjście, `Math.max(countDecimals(entry), countDecimals(exit))`. Tymczasowo, docelowo z `tickSz` instrumentu z OKX (wymieni się tylko wyliczenie `priceDecimals`).
-- `features/trades/components/trades-table.tsx` (shadcn `table`), renderowana w `App.tsx`: nagłówki z tablicy obiektów `{ label, className }` w wydzielonym `TradesTableHeader`, kolumny liczbowe do prawej, padding krawędzi przez `*:first:pl-4 *:last:pr-4` na wierszu, PnL i R w `text-profit`/`text-loss` (zero bez koloru, kolorowe R jak na mockupie), strategia „Brak” w `text-muted-foreground`, notatka ucięta (`max-w-56 truncate`) albo „+ Dodaj notatkę” w `text-warning` (na razie bez akcji).
+- `features/trades/components/trades-table.tsx` (shadcn `table`, komponent `TradesTable`), renderowana w widoku Transakcje: nagłówki z tablicy obiektów `{ label, className }` w wydzielonym `TradesTableHeader`, kolumny liczbowe do prawej, padding krawędzi przez `*:first:pl-4 *:last:pr-4` na wierszu, PnL i R w `text-profit`/`text-loss` (zero bez koloru, kolorowe R jak na mockupie), strategia „Brak” w `text-muted-foreground`, notatka ucięta (`max-w-56 truncate`) albo „+ Dodaj notatkę” w `text-warning` (na razie bez akcji).
 - `direction-badge.tsx`: `DirectionBadge` na shadcn `Badge`, mapa `Record<Trade["direction"], string>` (`bg-profit-soft text-profit` / `bg-loss-soft text-loss`, `rounded-field`).
 - Stany: `TradesTableSkeleton` (shadcn `skeleton`, `bg-muted` = `surface-muted`, `aria-hidden` + `sr-only`), błąd i pusta lista na shadcn `Empty` w karcie (`rounded-card border border-solid bg-card`). Kolejność: `isPending` → skeleton, `!data` → błąd z „Spróbuj ponownie” (`refetch()`, `error.message` tylko gdy `import.meta.env.DEV`), `data.length === 0` → pusta lista (ikona w `bg-brand-soft text-brand`), dalej tabela.
+
+Layout i routing (frontend):
+- **React Router 8.5.3** (jedna paczka `react-router`; `RouterProvider` z `react-router/dom`). `router.tsx`: `createBrowserRouter`, trasa `/` z `Component: AppLayout` i dziećmi: Przegląd (`index`), `transakcje`, `statystyki`, `dziennik`, `konta-gieldowe`, `*` (404). Ścieżki dzieci względne, linki bezwzględne. Widoki w `pages/` (na razie sam tytuł, Transakcje renderują tabelę). `App.tsx` usunięty.
+- `AppLayout`: `SidebarProvider` → `AppSidebar` + `SidebarInset` (sam renderuje `<main>`) → `TopBar` + `PageContainer` (`mx-auto w-full max-w-300 px-6`, w treści z `py-6`) z `<Outlet />`. `PageContainer` jest też w górnym pasku, żeby krawędzie paska i treści się pokrywały.
+- `AppSidebar` (shadcn `sidebar`, `collapsible="icon"`, 240 px): logo jako `SidebarMenuButton size="lg"` z `render={<Link to="/" />}`, pigułka „Dodaj notatkę” (`PenLine`, `bg-brand`, `h-10`, bez akcji), nawigacja z tablicy `SIDEBAR_LINKS` (`{ label, to, icon: LucideIcon }`, `NavLink` przez `render`, `isActive` z `useLocation().pathname`, tooltipy w stanie zwiniętym, `text-label`, `h-9`, `rounded-field`, ikony 18 px), stopka: status synchronizacji (`formatRelativeTime`, `<time dateTime>`) i profil (`Avatar` + `AvatarFallback`, `…`). Dane synchronizacji i profilu to stałe w pliku. Padding sekcji `p-4 group-data-[collapsible=icon]:p-2`.
+- `Logo`: sam znak SVG na tokenach (`fill-brand`, `fill-on-brand`), na hover (`group/logo`) zmiana koloru tła i animacja słupków (`transform-fill origin-bottom`, wszystko pod `motion-safe:`).
+- `TopBar`: `SidebarTrigger` tylko poniżej 960 px (`sidebar:hidden`), `AppBreadcrumbs`, przełącznik motywu (shadcn `toggle-group`, `handleThemeChange` zawęża `string` do `"light" | "dark"`), „Synchronizuj” (`outline`, bez akcji).
+- `AppBreadcrumbs`: okruszki z `handle: { crumb }` tras przez `useMatches()`, `handle` (`unknown`) walidowany Zod `safeParse` w `flatMap`, ostatni jako `BreadcrumbPage`, wcześniejsze jako linki, separator `/`. Bez strzałki „wstecz” (cofanie załatwia przeglądarka).
+- Responsywność: breakpoint `--breakpoint-sidebar: 60rem` (960 px) w `@theme` daje warianty `sidebar:` / `max-sidebar:`. Poniżej 960 px sidebar jest `Sheet`.
+- `ThemeProvider defaultTheme="light"`, `LucideProvider strokeWidth={1.5}` w `main.tsx`.
+- `lib/format.ts`: `formatRelativeTime(date, now = new Date())` (`Intl.RelativeTimeFormat`, „przed chwilą” poniżej minuty, potem minuty / godziny / dni).
+- `button.tsx` według specu: `rounded-field`, `default` = `h-10`, `sm` = `h-9`.
 
 ### Konwencje frontendu (ustalone)
 - Komunikacja z API tylko przez `lib/api-client.ts`, nigdy `fetch` w komponentach. Każda funkcja w `features/<nazwa>/`: `schema.ts` (Zod, typ przez `z.infer`), `api.ts`, `queries.ts` (query key factory per funkcja, nie globalny plik kluczy).
@@ -157,16 +174,25 @@ Lista transakcji, frontend etap F (tabela):
 - `tsconfig` ma `erasableSyntaxOnly`: bez parameter properties w klasach i bez `enum` z TS.
 - Importy bez rozszerzeń `.ts`/`.tsx`. Przed commitem `pnpm format` i `pnpm lint`.
 - Frontend najlepiej otwierać w osobnym oknie Ridera (folder `frontend/`), żeby działały Prettier przy zapisie i auto-importy.
+- **`cn` zawsze z `@/lib/utils`**, nigdy z paczki `"cn"`. `lib/utils.ts` tworzy `cn` przez `createCn` z `cn/config` i rejestruje tokeny ze specu (`text`: greeting…figure, `radius`: field/card/dialog, `shadow`: float). Bez tego `cn` nie scala np. `rounded-xl` z `rounded-field`, a `text-label` bierze za kolor i usuwa `text-muted-foreground`. **Nowy token rozmiaru tekstu, zaokrąglenia albo cienia w `index.css` → dopisać w `utils.ts`.** **Po każdym `shadcn add` zamienić w nowych plikach `import { cn } from "cn"` na `@/lib/utils`.**
+- **Ręcznie zmienione pliki shadcn** (ponowne `shadcn add` je nadpisze, trzeba powtórzyć zmiany): `sidebar.tsx` (`SIDEBAR_WIDTH = "15rem"`, `md:block`/`md:flex` → `sidebar:block`/`sidebar:flex` w liniach ~210 i ~233), `hooks/use-mobile.ts` (`MOBILE_BREAKPOINT = 960`, przepisany na `useSyncExternalStore` zamiast `useState` + `useEffect`, bo lint `react-hooks/set-state-in-effect`), `button.tsx` (rozmiary i zaokrąglenie wg specu), wszystkie `components/ui/*` (import `cn`). `MOBILE_BREAKPOINT` musi się zgadzać z `--breakpoint-sidebar`.
+- Komponenty Base UI zmieniamy w link propem `render` (`render={<Link to="…" />}`), nigdy linkiem w środku przycisku. `Button` z linkiem wymaga `nativeButton={false}`.
+- Pozycje sidebara: `SidebarMenu` (`ul`) → `SidebarMenuItem` (`li`) → `SidebarMenuButton`. W przycisku bezpośrednio ikona, potem tekst w `<span>`, bez `div`/`p` (w `<button>` tylko treść inline; dwie linie to `<span className="grid">`). Własne elementy chowane w zwiniętym stanie przez `group-data-[collapsible=icon]:hidden` (także tekst przycisku z `justify-center`, inaczej `gap` przesuwa ikonę). Domyślne `[&_svg]:size-4` nadpisujemy tym samym wariantem (`[&_svg]:size-4.5`).
+- Ogólny layout w `components/layout/`, widoki tras w `pages/` (nazwa `XxxPage`), metadane trasy (okruszek) w `handle`.
+- Animacje dekoracyjne pod `motion-safe:`. `ThemeProvider` ma `disableTransitionOnChange` (w momencie zmiany motywu wyłącza wszystkie `transition`), dlatego przesuwany wskaźnik w przełączniku motywu się nie animuje. Zostawione świadomie.
 - Pliki `.env`, `.env.development`, `.env.production` frontendu są w repo i zawierają **tylko jawne wartości** (wszystko z `VITE_` trafia do przeglądarki). Lokalne nadpisania w `.env.local` / `.env.*.local` (ignorowane). **Sekrety wyłącznie w backendzie** (user-secrets w dev, zmienne środowiskowe lub menedżer sekretów na produkcji), nawet testowe. Frontend nigdy nie woła OKX bezpośrednio, tylko przez nasz backend.
 
 ### Do poprawy przy okazji
 Frontend:
-- Przycisk z presetu ma `rounded-2xl` i `h-8`, spec mówi 8 px i 40 px (poprawić przy komponentach przycisku).
-- `ThemeProvider` ma `defaultTheme="system"`, spec mówi jasny domyślny.
-- Komponent tabeli nazywa się `TradeTable`, a plik `trades-table.tsx`: zmienić na `TradesTable` (także import w `App.tsx`).
 - `formatInstrumentType(type: string, leverage?: number | null)`: lepiej typy ze schematu (`Trade["instrumentType"]`, `Trade["leverage"]`) i jawny typ zwracany.
 - `components/ui/spinner.tsx` nieużywany (zostawiony np. na przycisk zapisu notatki).
-- Wiersz tabeli: spec mówi 52 px, nagłówek etykiety w `text-label`. Sprawdzić przy layoucie, czy wysokość się zgadza.
+- Wiersz tabeli: spec mówi 52 px, nagłówek etykiety w `text-label`. Sprawdzić, czy wysokość się zgadza.
+- Tabela w layoucie (240 px sidebara, max 1200 px treści) się nie mieści: kolumna „Dziennik” jest ucięta przy krawędzi karty. Poprawić w kroku z filtrami (szerokości kolumn, przewijanie w poziomie).
+- `button.tsx`: `sm` i `lg` mają obie `h-9`. Ustalić, czy `lg` jest potrzebny.
+- Bez akcji: „Dodaj notatkę” w sidebarze (drawer), „Synchronizuj” i status synchronizacji (OKX), profil (Ustawienia: trasa `/ustawienia` z zagnieżdżoną nawigacją, wzór `sidebar-09`, zwijanie głównego sidebara przez `setOpen(false)` z `useSidebar()`).
+- „X minut temu” w stopce nie odświeża się samo (przy prawdziwej synchronizacji: `refetchInterval` w TanStack Query).
+- Skrót Ctrl/Cmd + B (`SIDEBAR_KEYBOARD_SHORTCUT`) zwija sidebar na desktopie, choć nie ma tam triggera. Zdecydować, czy zostawić.
+- Animacja zmiany motywu „jak farba” (View Transitions API: `document.startViewTransition` + `clip-path: circle()` przez `element.animate` z `pseudoElement: "::view-transition-new(root)"`). Wymaga wyjątku od „tylko Tailwind” (wyłączenie domyślnego przenikania w `index.css`) i sprawdzenia, czy `flushSync` wystarczy, skoro `ThemeProvider` zmienia klasę w `useEffect`. Odłożone.
 
 Backend:
 - FK `Trades.StrategyId` bez `ON DELETE`: usunięcie używanej strategii skończy się błędem. Przy usuwaniu strategii: `OnDelete(DeleteBehavior.SetNull)` i nowa migracja.
@@ -174,12 +200,17 @@ Backend:
 - Trasa z tokenu `[controller]` pokazuje się jako `/api/Trades` (wielka litera). Ewentualnie `AddRouting(o => o.LowercaseUrls = true)`.
 
 ### Następne kroki (w tej kolejności)
-Kolejność ustalona z użytkownikiem 2.12.2026:
+Kolejność ustalona z użytkownikiem 9.12.2026: najpierw kończymy widok Transakcje (od góry do dołu), dopiero potem dodawanie notatki. Start w nowej sesji od kroku 1.
 
-1. **Layout aplikacji i routing** wg specu: sidebar 240 px (logo, przycisk „Dodaj notatkę”, nawigacja Przegląd/Transakcje/Statystyki/Dziennik, Konta z kropkami, na dole status synchronizacji i profil), górny pasek (zakładki widoku, przełącznik motywu ☀/☾), treść max 1200 px. Trasy z sidebara na start jako puste widoki (sam tekst). Tabela trafia do widoku Transakcje. Poniżej 960 px sidebar chowa się pod ikonę menu. Stopka: do ustalenia, bo spec jej nie przewiduje (dół sidebara pełni tę rolę). Biblioteka routingu do wyboru i sprawdzenia wersji na początku zadania.
-2. **Dokończenie tabeli: paginacja, filtry, sortowanie** (mockup: segmenty Wszystkie/Long/Short/Bez notatki, wyszukiwarka, „Wszystkie strategie”, „Ostatnie 30 dni”, tagi, paginacja pod tabelą). Funkcja pionowa: do rozważenia filtrowanie i paginacja po stronie API (parametry zapytania, LINQ `Where`/`Skip`/`Take`, łączna liczba wyników), bo z OKX przyjdą setki transakcji. Na froncie TanStack Table (`@tanstack/react-table`, v9, `latest` 9.3.1 w dniu sprawdzenia; tutoriale w sieci są często pod v8), struktura wg przewodnika shadcn Data Table: `trades-columns.tsx` w `features/trades/components/`, ogólny `components/data-table.tsx`.
-3. **Nagłówek widoku Transakcje i kafelki statystyk** (tytuł, „Eksportuj CSV”, kafelki typu Profit factor, Średni wynik w R). Kafelki liczone w backendzie (endpoint ze statystykami, agregacje LINQ), najlepiej dla tego samego zakresu co filtry z kroku 2.
+1. **Nagłówek widoku Transakcje i kafelki statystyk** (mockup: tytuł „Transakcje”, podtytuł „36 zamkniętych w ostatnich 30 dniach i 1 otwarta pozycja”, przycisk „Eksportuj CSV” na razie bez akcji, 4 kafelki: Wynik netto „po opłatach i fundingu”, Skuteczność „21 z 36 na plusie”, Profit factor „zyski / straty”, Średni wynik w R „29 transakcji z planem SL”). Kafelki liczone w backendzie (endpoint ze statystykami, agregacje LINQ). Do decyzji na starcie:
+   - endpoint statystyk od razu z parametrami zakresu (np. daty), bo w kroku 2 kafelki mają liczyć się dla tych samych filtrów co tabela (wspólne budowanie zapytania `IQueryable`);
+   - model nie ma otwartych pozycji (`ClosedAt` i `ExitPrice` wymagane) ani osobnego fundingu (jest tylko `Fee`), więc „1 otwarta pozycja” i „po fundingu” nie mają dziś danych: pominąć albo rozszerzyć model;
+   - seed liczy daty od dnia seedowania (`DateTime.UtcNow.Date`), więc z czasem wypadnie poza „ostatnie 30 dni” (reset bazy odświeża daty).
+2. **Filtry, sortowanie i paginacja tabeli** (mockup: wyszukiwarka „Szukaj instrumentu”, segmenty Wszystkie/Long/Short/Bez notatki, „Wszystkie strategie”, „Ostatnie 30 dni”, paginacja pod tabelą). Funkcja pionowa: filtrowanie i paginacja po stronie API (parametry zapytania, LINQ `Where`/`Skip`/`Take`, łączna liczba wyników), bo z OKX przyjdą setki transakcji. Te same filtry dla kafelków z kroku 1. Na froncie TanStack Table (`@tanstack/react-table`, v9, `latest` 9.3.1 w dniu sprawdzenia; tutoriale w sieci są często pod v8), struktura wg przewodnika shadcn Data Table: `trades-columns.tsx` w `features/trades/components/`, ogólny `components/data-table.tsx`. Przy okazji ucięta kolumna „Dziennik” (patrz „Do poprawy”).
+3. **Eksport CSV** z przycisku w nagłówku. Po kroku 2, bo eksport ma uwzględniać aktywne filtry, a przy paginacji frontend nie ma wszystkich wierszy (eksport po stronie API).
 4. **Tagi**: encja `Tag` z kolorem, relacja wiele do wielu z `Trade`, kropki tagów w kolumnie Dziennik. Mockup pokazuje w Dzienniku same tagi, spec tagi + fragment notatki w jednej linii. Decyzja przy tagach. Potrzebne przed drawerem, bo drawer edytuje tagi.
 5. **Dodawanie notatki**: drawer „Notatka do transakcji” otwierany z sidebara („Dodaj notatkę”) i z wiersza tabeli (wg mockupu: karta transakcji, nastrój 5 ikon, strategia, ocena 5 kropek, tagi, notatka, zrzut ekranu, „Ctrl + Enter zapisuje”). Pierwsza mutacja (`useMutation`), razem z nią toasty (`pnpm dlx shadcn@latest add sonner`). „Dodaj notatkę” w tabeli staje się wtedy `<button>`. Z sidebara trzeba najpierw wybrać transakcję.
 
-Później: **integracja z OKX** (precyzja cen z `tickSz` instrumentu zamiast `countDecimals`).
+Później (kolejność nieustalona):
+- **Konta giełdowe**: encja `Account`, relacja z `Trade`, widok `/konta-gieldowe`, przełącznik „Wszystkie konta” w sidebarze między logo a „Dodaj notatkę” (wg mockupu) i kropka ostrzeżenia przy linku.
+- **Integracja z OKX** (precyzja cen z `tickSz` instrumentu zamiast `countDecimals`).
