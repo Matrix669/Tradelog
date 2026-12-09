@@ -1,6 +1,5 @@
 import { Fragment } from "react"
 import { Link, useMatches } from "react-router"
-import { Slash } from "lucide-react"
 import { z } from "zod"
 import {
   Breadcrumb,
@@ -10,6 +9,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
+import { Slash } from "lucide-react"
 
 const crumbHandleSchema = z.object({ crumb: z.string() })
 

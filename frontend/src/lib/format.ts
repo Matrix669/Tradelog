@@ -90,3 +90,21 @@ export function formatR(value: number | null): string {
   const withMinus = formattedValue.replace("-", "\u2212")
   return `${withMinus}\u00A0R`
 }
+
+const relativeTimeFormatter = new Intl.RelativeTimeFormat("pl-PL", {
+  numeric: "auto",
+})
+
+export function formatRelativeTime(date: Date, now = new Date()): string {
+  const diffMinutes = Math.floor((now.getTime() - date.getTime()) / 60_000)
+
+  if (diffMinutes < 1) return "przed chwilą"
+  if (diffMinutes < 60)
+    return relativeTimeFormatter.format(-diffMinutes, "minute")
+
+  const diffHours = Math.floor(diffMinutes / 60)
+  if (diffHours < 24) return relativeTimeFormatter.format(-diffHours, "hour")
+
+  const diffDays = Math.floor(diffHours / 24)
+  return relativeTimeFormatter.format(-diffDays, "day")
+}
