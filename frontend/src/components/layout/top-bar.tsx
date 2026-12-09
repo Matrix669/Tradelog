@@ -4,6 +4,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Button } from "@/components/ui/button"
 import { useTheme } from "@/components/theme-provider"
 import { AppBreadcrumbs } from "@/components/layout/app-breadcrumbs"
+import { PageContainer } from "@/components/layout/page-container"
 import { cn } from "@/lib/utils"
 
 // Segment ma stałą szerokość (w-8), żeby wskaźnik przesuwał się o znaną
@@ -23,45 +24,47 @@ export function TopBar() {
   }
 
   return (
-    <header className="flex h-16 items-center justify-between border-b px-6">
-      <div className="flex items-center gap-2">
-        <SidebarTrigger className="sidebar:hidden" />
-        <AppBreadcrumbs />
-      </div>
-      <div className="flex items-center gap-3">
-        <ToggleGroup
-          value={[theme]}
-          onValueChange={handleThemeChange}
-          spacing={1}
-          className="relative rounded-field bg-muted p-1"
-        >
-          <span
-            aria-hidden="true"
-            className={cn(
-              "absolute top-1 left-1 size-8 rounded-field bg-card motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out",
-              theme === "dark" && "translate-x-9"
-            )}
-          />
-          <ToggleGroupItem
-            value="light"
-            aria-label="Jasny motyw"
-            className={THEME_ITEM_CLASS}
+    <header className="border-b">
+      <PageContainer className="flex h-16 items-center justify-between">
+        <div className="flex items-center gap-2">
+          <SidebarTrigger className="sidebar:hidden" />
+          <AppBreadcrumbs />
+        </div>
+        <div className="flex items-center gap-3">
+          <ToggleGroup
+            value={[theme]}
+            onValueChange={handleThemeChange}
+            spacing={1}
+            className="relative rounded-field bg-muted p-1"
           >
-            <Sun />
-          </ToggleGroupItem>
-          <ToggleGroupItem
-            value="dark"
-            aria-label="Ciemny motyw"
-            className={THEME_ITEM_CLASS}
-          >
-            <Moon />
-          </ToggleGroupItem>
-        </ToggleGroup>
-        <Button variant="outline" className="border-border-strong">
-          <RefreshCw />
-          Synchronizuj
-        </Button>
-      </div>
+            <span
+              aria-hidden="true"
+              className={cn(
+                "absolute top-1 left-1 size-8 rounded-field bg-card motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out",
+                theme === "dark" && "translate-x-9"
+              )}
+            />
+            <ToggleGroupItem
+              value="light"
+              aria-label="Jasny motyw"
+              className={THEME_ITEM_CLASS}
+            >
+              <Sun />
+            </ToggleGroupItem>
+            <ToggleGroupItem
+              value="dark"
+              aria-label="Ciemny motyw"
+              className={THEME_ITEM_CLASS}
+            >
+              <Moon />
+            </ToggleGroupItem>
+          </ToggleGroup>
+          <Button variant="outline" className="border-border-strong bg-card">
+            <RefreshCw />
+            Synchronizuj
+          </Button>
+        </div>
+      </PageContainer>
     </header>
   )
 }

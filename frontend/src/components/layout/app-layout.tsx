@@ -2,6 +2,7 @@ import { Outlet } from "react-router"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { TopBar } from "@/components/layout/top-bar"
+import { PageContainer } from "@/components/layout/page-container"
 
 export function AppLayout() {
   return (
@@ -9,9 +10,9 @@ export function AppLayout() {
       <AppSidebar />
       <SidebarInset>
         <TopBar />
-        <div className="mx-auto w-full max-w-300 p-6">
+        <PageContainer className="py-6">
           <Outlet />
-        </div>
+        </PageContainer>
       </SidebarInset>
     </SidebarProvider>
   )
