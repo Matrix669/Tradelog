@@ -10,10 +10,17 @@ namespace Tradelog.Api.Controllers;
 public class TradesController(AppDbContext db): ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<List<TradeDto>>> GetAll(CancellationToken cancellationToken)
+    public async Task<ActionResult<PagedResult<TradeDto>>> GetAll(
+        [FromQuery] TradeListQuery query,
+        CancellationToken cancellationToken
+    )
     {
-        var trades = await db.Trades
-            .OrderByDescending(t => t.ClosedAt)
+        var filtered = db.Trades.ApplyFilters(query);
+        var totalCount = await filtered.CountAsync(cancellationToken);
+        var items = await filtered
+            .ApplySorting(query.SortBy, query.SortDirection)
+            .Skip((query.Page - 1) * query.PageSize)
+            .Take(query.PageSize)
             .Select(t => new TradeDto(
                 Id: t.Id,
                 Instrument: t.Instrument,
@@ -26,7 +33,7 @@ public class TradesController(AppDbContext db): ControllerBase
                 StopLoss: t.StopLoss,
                 NetPnl: t.NetPnl,
                 RMultiple: t.StopLoss != null && t.StopLoss != t.EntryPrice
-                    ? Math.Round(t.NetPnl / ((Math.Abs(t.EntryPrice - t.StopLoss.Value)) * t.Quantity), 2) 
+                    ? Math.Round(t.NetPnl / ((Math.Abs(t.EntryPrice - t.StopLoss.Value)) * t.Quantity), 2)
                     : null,
                 OpenedAt: t.OpenedAt,
                 ClosedAt: t.ClosedAt,
@@ -34,6 +41,7 @@ public class TradesController(AppDbContext db): ControllerBase
                 Note: t.Note
             ))
             .ToListAsync(cancellationToken);
-        return Ok(trades);
+
+        return Ok(new PagedResult<TradeDto>(items, totalCount, query.Page, query.PageSize));
     }
 }

@@ -3,4 +3,63 @@
 GET {{baseUrl}}/api/trades
 Accept: application/json
 
+// filters
 ###
+GET {{baseUrl}}/api/trades?search=btc
+
+###
+GET {{baseUrl}}/api/trades?search=%20eth%20
+
+###
+GET {{baseUrl}}/api/trades?direction=Short
+
+###
+GET {{baseUrl}}/api/trades?withoutNote=true
+
+###
+GET {{baseUrl}}/api/trades?withoutNote=false
+
+###
+GET {{baseUrl}}/api/trades?from=2026-12-01T00:00:00Z
+
+###
+GET {{baseUrl}}/api/trades?direction=Sideways
+
+###
+GET {{baseUrl}}/api/trades
+
+// sorting
+###
+GET {{baseUrl}}/api/trades?sortBy=netPnl&sortDirection=desc
+
+###
+GET {{baseUrl}}/api/trades?sortBy=rMultiple&sortDirection=desc
+
+###
+GET {{baseUrl}}/api/trades?sortBy=rMultiple&sortDirection=asc
+
+###
+GET {{baseUrl}}/api/trades?sortBy=instrument&sortDirection=asc&direction=Long
+
+###
+GET {{baseUrl}}/api/trades?sortBy=sideways
+
+// pagination
+###
+GET {{baseUrl}}/api/trades?pageSize=5
+
+###
+GET {{baseUrl}}/api/trades?pageSize=5&page=3
+
+###
+GET {{baseUrl}}/api/trades?pageSize=5&page=4
+
+###
+GET {{baseUrl}}/api/trades?pageSize=5&direction=Short
+
+###
+GET {{baseUrl}}/api/trades?pageSize=101
+
+###
+
+GET {{baseUrl}}/api/trades?page=0
