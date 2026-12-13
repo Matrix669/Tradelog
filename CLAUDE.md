@@ -124,7 +124,7 @@ pnpm lint
 
 ## Stan projektu
 
-Ostatnia aktualizacja: 13.12.2026. Ostatni commit: `feat(backend): filter, sort and paginate trades list` (krok 1 „Filtry”, etapy A–D backendu). **Frontend jest chwilowo zepsuty**: `GET /api/trades` zwraca obiekt `PagedResult`, a `tradeListSchema` oczekuje tablicy (naprawa w etapie G).
+Ostatnia aktualizacja: 13.12.2026. Krok 1 „Filtry”: backend (A–E) i frontend G–H zrobione, następny etap I (stan filtrów w URL).
 
 ### Zrobione
 
@@ -172,6 +172,13 @@ Filtry, sortowanie i paginacja, backend (krok 1, etapy A–E, pisane przez użyt
 - Etap E: `StrategyDto(Id, Name)` i `GET /api/strategies` (`StrategiesController`, sortowane po nazwie, bez paginacji, bo to słownik).
 - `Controllers/ApiControllerBase.cs`: `abstract` klasa z `[ApiController]` i `[Route("api/[controller]")]`, po której dziedziczą wszystkie kontrolery (bez własnych atrybutów nad klasą). `AddRouting(o => o.LowercaseUrls = true)` w `Program.cs` (trasy w OpenAPI małymi literami).
 
+Filtry, sortowanie i paginacja, frontend (krok 1, etapy G–H):
+- `lib/api-client.ts`: prefiks `/api` w jednym miejscu (`API_BASE`), ścieżki w funkcjach bez niego (`"/trades"`), `apiGet` rzuca błąd, gdy ścieżka nie zaczyna się od `/`. Opcja `params` (`QueryParams`): `buildQueryString` przez `URLSearchParams`, pomija `undefined` i `""` (ale nie `false`/`0`), `Date` → `toISOString()`.
+- `lib/paged-schema.ts`: `pagedSchema(itemSchema)` (generyczny odpowiednik `PagedResult<T>`).
+- `features/trades/schema.ts`: `tradePageSchema`, `TradePage`, `TradeListParams` (zwykły `type`, nie `interface`, żeby pasował do `Record`; odzwierciedla `TradeListQuery`, wszystko opcjonalne, `sortBy`/`sortDirection` w camelCase). `fetchTrades(params, signal)`, `tradeKeys.list(params)`, `useTradesQuery(params)` z `placeholderData: keepPreviousData`. Tabela czyta `data.items` i woła na razie `useTradesQuery({})`.
+- `features/strategies/`: `strategySchema`, `strategyListSchema`, `Strategy`, `fetchStrategies`, `strategyKeys` (`all`, `list()`), `useStrategiesQuery` (`staleTime: Infinity`, przyszłe mutacje w Ustawieniach zrobią `invalidateQueries(strategyKeys.all)`). Jeszcze nieużywany (select w etapie K).
+- Dwa identyczne GET w dev to `StrictMode` (montowanie, odmontowanie, ponowne montowanie): TanStack przerywa pierwsze zapytanie, bo `queryFn` używa `signal`, i wysyła je jeszcze raz. W buildzie produkcyjnym jest jedno.
+
 ### Konwencje frontendu (ustalone)
 - Komunikacja z API tylko przez `lib/api-client.ts`, nigdy `fetch` w komponentach. Każda funkcja w `features/<nazwa>/`: `schema.ts` (Zod, typ przez `z.infer`), `api.ts`, `queries.ts` (query key factory per funkcja, nie globalny plik kluczy).
 - Nazwy plików i folderów w kebab-case (`trades-table.tsx`, `use-trades.ts`), nazwy komponentów w kodzie w PascalCase (`export function TradesTable`). Komponent to płaski plik. Folder (`trades-table/trades-table.tsx`) dopiero wtedy, gdy komponent ma kilka plików (podkomponenty, testy). Bez plików `index.ts` (barreli). Komponenty domenowe w `features/<nazwa>/components/`, ogólne UI w `components/ui/` (shadcn). Grupujemy po funkcji, nie po podstronie.
@@ -213,7 +220,7 @@ Backend:
 ### Następne kroki (w tej kolejności)
 Kolejność ustalona z użytkownikiem 9.12.2026: najpierw kończymy widok Transakcje (filtry, potem nagłówek z kafelkami, potem eksport), dopiero potem dodawanie notatki.
 
-1. **Filtry, sortowanie i paginacja tabeli: w trakcie.** Backend A–E zrobiony (patrz „Zrobione”), następny etap G (frontend). Ustalenia z 12.12.2026:
+1. **Filtry, sortowanie i paginacja tabeli: w trakcie.** Backend A–E i frontend G–H zrobione (patrz „Zrobione”), następny etap I. Ustalenia z 12.12.2026:
    - tabela i kafelki to **dwa endpointy** (`GET /api/trades` z paginacją, później `GET /api/trades/stats` bez strony i sortowania) ze wspólnym `ApplyFilters`; nie endpoint na kafelek;
    - segmenty Wszystkie/Long/Short/Bez notatki wykluczają się jak na mockupie (w API `Direction` i `WithoutNote` są osobne, UI ustawia jeden naraz);
    - okres na start stała lista (np. 7 / 30 / 90 dni / wszystko), docelowo wybór z kalendarza (shadcn `calendar`); API już przyjmuje `from`/`to`;
@@ -222,9 +229,7 @@ Kolejność ustalona z użytkownikiem 9.12.2026: najpierw kończymy widok Transa
    - stan filtrów, strony i sortowania w URL (`useSearchParams`), żeby kafelki z kroku 2 czytały te same filtry.
 
    Zostało:
-   - **G.** Front: schemat `pagedSchema(itemSchema)`, typ filtrów, `strategySchema` (`features/strategies/`).
-   - **H.** `fetchTrades(params)` z `URLSearchParams`, `tradeKeys.list(params)`, `placeholderData: keepPreviousData`.
-   - **I.** Hook stanu filtrów w URL (np. `use-trade-filters.ts`).
+   - **I.** Hook stanu filtrów w URL (np. `use-trade-filters.ts`). W URL okres jako `period=30d`, nie `from`/`to` (link ma być względny), więc stan w URL i `TradeListParams` to dwa typy z funkcją zamiany.
    - **J.** TanStack Table v9 (`@tanstack/react-table`, `latest` 9.3.1 w dniu sprawdzenia; tutoriale w sieci są często pod v8, przed instalacją sprawdzić API v9), struktura wg przewodnika shadcn Data Table: `trades-columns.tsx` w `features/trades/components/`, ogólny `components/data-table.tsx`, sortowanie i paginacja po stronie serwera (`manual*`).
    - **K.** Pasek filtrów (wyszukiwarka z debounce, segmenty `toggle-group`, `select` strategii i okresu), paginacja pod tabelą, ucięta kolumna „Dziennik” (patrz „Do poprawy”).
 2. **Nagłówek widoku Transakcje i kafelki statystyk** (mockup: tytuł „Transakcje”, podtytuł „36 zamkniętych w ostatnich 30 dniach i 1 otwarta pozycja”, przycisk „Eksportuj CSV” na razie bez akcji, 4 kafelki: Wynik netto „po opłatach i fundingu”, Skuteczność „21 z 36 na plusie”, Profit factor „zyski / straty”, Średni wynik w R „29 transakcji z planem SL”). Kafelki liczone w backendzie (endpoint ze statystykami, agregacje LINQ). Do decyzji na starcie:

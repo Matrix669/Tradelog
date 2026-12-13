@@ -1,6 +1,6 @@
 import { apiGet } from "@/lib/api-client"
-import { tradePageSchema } from "@/features/trades/schema"
+import { type TradeListParams, tradePageSchema } from "@/features/trades/schema"
 
-export function fetchTrades(signal?: AbortSignal) {
-  return apiGet("/trades", tradePageSchema, { signal })
+export function fetchTrades(params: TradeListParams, signal?: AbortSignal) {
+  return apiGet("/trades", tradePageSchema, { signal, params })
 }

@@ -124,7 +124,7 @@ function TradesTableSkeleton() {
 }
 
 export function TradesTable() {
-  const { data, isPending, error, refetch } = useTradesQuery()
+  const { data, isPending, error, refetch } = useTradesQuery({})
   if (isPending) return <TradesTableSkeleton />
   if (!data)
     return (

@@ -1,15 +1,18 @@
-import { useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { fetchTrades } from "@/features/trades/api"
+import type { TradeListParams } from "@/features/trades/schema"
 
 export const tradeKeys = {
   all: ["trades"] as const,
-  list: () => [...tradeKeys.all, "list"] as const,
+  list: (params: TradeListParams) =>
+    [...tradeKeys.all, "list", params] as const,
   detail: (id: number) => [...tradeKeys.all, "detail", id] as const,
 }
 
-export function useTradesQuery() {
+export function useTradesQuery(params: TradeListParams) {
   return useQuery({
-    queryKey: tradeKeys.list(),
-    queryFn: ({ signal }) => fetchTrades(signal),
+    queryKey: tradeKeys.list(params),
+    queryFn: ({ signal }) => fetchTrades(params, signal),
+    placeholderData: keepPreviousData,
   })
 }

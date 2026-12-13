@@ -22,3 +22,16 @@ export const tradeSchema = z.object({
 export const tradePageSchema = pagedSchema(tradeSchema)
 export type Trade = z.infer<typeof tradeSchema>
 export type TradePage = z.infer<typeof tradePageSchema>
+
+export type TradeListParams = {
+  search?: string
+  direction?: Trade["direction"]
+  withoutNote?: boolean
+  strategyId?: number
+  from?: Date
+  to?: Date
+  page?: number
+  pageSize?: number
+  sortBy?: "closedAt" | "netPnl" | "rMultiple" | "instrument"
+  sortDirection?: "asc" | "desc"
+}
