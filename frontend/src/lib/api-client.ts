@@ -3,6 +3,8 @@ const API_URL = import.meta.env.VITE_API_URL
 
 if (!API_URL) throw new Error("API URL is missing")
 
+const API_BASE = `${API_URL}/api`
+
 export class ApiError extends Error {
   status: number
   constructor(status: number, message: string) {
@@ -20,7 +22,10 @@ export async function apiGet<S extends z.ZodType>(
   schema: S,
   options: ApiOptions = {}
 ): Promise<z.infer<S>> {
-  const res = await fetch(`${API_URL}${path}`, {
+  if (!path.startsWith("/")) {
+    throw new Error(`Path must start with "/": ${path}`)
+  }
+  const res = await fetch(`${API_BASE}${path}`, {
     signal: options.signal,
     headers: {
       Accept: "application/json",

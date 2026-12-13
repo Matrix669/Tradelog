@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { pagedSchema } from "@/lib/paged-schema"
 
 export const tradeSchema = z.object({
   id: z.number(),
@@ -18,5 +19,6 @@ export const tradeSchema = z.object({
   note: z.string().nullable(),
 })
 
-export const tradeListSchema = z.array(tradeSchema)
+export const tradePageSchema = pagedSchema(tradeSchema)
 export type Trade = z.infer<typeof tradeSchema>
+export type TradePage = z.infer<typeof tradePageSchema>
