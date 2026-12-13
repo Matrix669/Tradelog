@@ -5,9 +5,7 @@ using Tradelog.Api.Dtos;
 
 namespace Tradelog.Api.Controllers;
 
-[ApiController]
-[Route("api/[controller]")]
-public class TradesController(AppDbContext db): ControllerBase
+public class TradesController(AppDbContext db) : ApiControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<PagedResult<TradeDto>>> GetAll(

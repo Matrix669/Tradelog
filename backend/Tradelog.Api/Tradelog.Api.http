@@ -63,3 +63,7 @@ GET {{baseUrl}}/api/trades?pageSize=101
 ###
 
 GET {{baseUrl}}/api/trades?page=0
+
+// strategies
+###
+GET {{baseUrl}}/api/strategies

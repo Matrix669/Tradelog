@@ -16,5 +16,6 @@ public record TradeDto(
     decimal? RMultiple, 
     DateTime OpenedAt, 
     DateTime ClosedAt, 
-    string? StrategyName, 
-    string? Note);
+    string? StrategyName,
+    string? Note
+);

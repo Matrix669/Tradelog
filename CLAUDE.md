@@ -124,7 +124,7 @@ pnpm lint
 
 ## Stan projektu
 
-Ostatnia aktualizacja: 9.12.2026. Ostatni commit: `style(frontend): finish layout styling, register spec tokens in cn` (koniec kroku „Layout i routing”).
+Ostatnia aktualizacja: 13.12.2026. Ostatni commit: `feat(backend): filter, sort and paginate trades list` (krok 1 „Filtry”, etapy A–D backendu). **Frontend jest chwilowo zepsuty**: `GET /api/trades` zwraca obiekt `PagedResult`, a `tradeListSchema` oczekuje tablicy (naprawa w etapie G).
 
 ### Zrobione
 
@@ -162,6 +162,16 @@ Layout i routing (frontend):
 - `lib/format.ts`: `formatRelativeTime(date, now = new Date())` (`Intl.RelativeTimeFormat`, „przed chwilą” poniżej minuty, potem minuty / godziny / dni).
 - `button.tsx` według specu: `rounded-field`, `default` = `h-10`, `sm` = `h-9`.
 
+Filtry, sortowanie i paginacja, backend (krok 1, etapy A–E, pisane przez użytkownika):
+- `Dtos/TradeFilter.cs` (rekord z `{ get; init; }`, wszystko nullable, `null` = filtr nieustawiony): `Search` (`[StringLength(50)]`), `Direction`, `WithoutNote` (`true` bez notatki, `false` z notatką), `StrategyId`, `From`/`To` (`DateTimeOffset?`, bo `DateTime` z query ma `Kind = Local`, a Npgsql go odrzuca dla `timestamptz`).
+- `Dtos/TradeListQuery.cs : TradeFilter` (dziedziczenie, nie zagnieżdżenie, żeby w URL nie było `filter.`): `Page` (domyślnie 1), `PageSize` (domyślnie 20, `[Range(1, 100)]`), `SortBy` (`TradeSortField`: `ClosedAt`/`NetPnl`/`RMultiple`/`Instrument`, domyślnie `ClosedAt`), `SortDirection` (`Asc`/`Desc`, domyślnie `Desc`), enumy z `[EnumDataType]` (binding przepuszcza liczby). Enumy sortowania w `Dtos/`, bo to kontrakt API, nie baza.
+- `Data/TradeQueryExtensions.cs`: `ApplyFilters(this IQueryable<Trade>, TradeFilter)` (warunkowe `Where`; wyszukiwanie `EF.Functions.ILike(t.Instrument, pattern)` z przyciętym tekstem; notatka przez `string.IsNullOrWhiteSpace(t.Note)`; daty po `ClosedAt`, `From` włącznie, `To` wyłącznie, `.UtcDateTime` w zmiennej przed lambdą) i `ApplySorting(this IQueryable<Trade>, TradeSortField, SortDirection)` (wyrażenie `switch` po krotce, na końcu `ThenBy(t => t.Id)` dla stabilnej paginacji; R: najpierw `OrderBy(brak R)` w obu kierunkach, żeby transakcje bez R były zawsze na końcu, potem wyrażenie R bez `Math.Round` z `(decimal?)null`, bez dzielenia przez zero).
+- `Dtos/PagedResult.cs`: `record PagedResult<T>(IReadOnlyList<T> Items, int TotalCount, int Page, int PageSize)`.
+- `GET /api/trades` przyjmuje `[FromQuery] TradeListQuery query`: `filtered = ApplyFilters` → `CountAsync` → `ApplySorting` → `Skip((Page - 1) * PageSize)` → `Take` → `Select` → `ToListAsync` (dwa zapytania SQL po kolei, nie równolegle na jednym `DbContext`). Strona za końcem zwraca puste `items` i pełne `totalCount`.
+- Przykładowe zapytania filtrów, sortowania i paginacji w `Tradelog.Api.http`.
+- Etap E: `StrategyDto(Id, Name)` i `GET /api/strategies` (`StrategiesController`, sortowane po nazwie, bez paginacji, bo to słownik).
+- `Controllers/ApiControllerBase.cs`: `abstract` klasa z `[ApiController]` i `[Route("api/[controller]")]`, po której dziedziczą wszystkie kontrolery (bez własnych atrybutów nad klasą). `AddRouting(o => o.LowercaseUrls = true)` w `Program.cs` (trasy w OpenAPI małymi literami).
+
 ### Konwencje frontendu (ustalone)
 - Komunikacja z API tylko przez `lib/api-client.ts`, nigdy `fetch` w komponentach. Każda funkcja w `features/<nazwa>/`: `schema.ts` (Zod, typ przez `z.infer`), `api.ts`, `queries.ts` (query key factory per funkcja, nie globalny plik kluczy).
 - Nazwy plików i folderów w kebab-case (`trades-table.tsx`, `use-trades.ts`), nazwy komponentów w kodzie w PascalCase (`export function TradesTable`). Komponent to płaski plik. Folder (`trades-table/trades-table.tsx`) dopiero wtedy, gdy komponent ma kilka plików (podkomponenty, testy). Bez plików `index.ts` (barreli). Komponenty domenowe w `features/<nazwa>/components/`, ogólne UI w `components/ui/` (shadcn). Grupujemy po funkcji, nie po podstronie.
@@ -197,12 +207,26 @@ Frontend:
 Backend:
 - FK `Trades.StrategyId` bez `ON DELETE`: usunięcie używanej strategii skończy się błędem. Przy usuwaniu strategii: `OnDelete(DeleteBehavior.SetNull)` i nowa migracja.
 - Rzeczywista odpowiedź API jest poprawna (JSON, enumy jako tekst), ale **schemat OpenAPI** (`/openapi/v1.json`, przykład w Scalarze) opisuje enumy jako liczby, a odpowiedź jako `text/plain`. Ważne przed generowaniem typów TS/Swift z OpenAPI. Do sprawdzenia i poprawy (konfiguracja JSON widziana przez OpenAPI, `[Produces("application/json")]`).
-- Trasa z tokenu `[controller]` pokazuje się jako `/api/Trades` (wielka litera). Ewentualnie `AddRouting(o => o.LowercaseUrls = true)`.
+- Wyrażenie R jest zduplikowane w 3 miejscach (`Select` w `TradesController`, dwie gałęzie R w `ApplySorting`). Kafelek „Średni wynik w R” (krok 2) byłby czwartym. Przed kafelkami zaproponować jedno źródło (np. kolumna generowana w Postgresie albo współdzielone wyrażenie).
+- API uruchomione z Ridera (bez `dotnet watch`) nie łapie zmian w kodzie: przy „nie działa po poprawce” najpierw sprawdzić, czy API zostało zrestartowane.
 
 ### Następne kroki (w tej kolejności)
-Kolejność ustalona z użytkownikiem 9.12.2026: najpierw kończymy widok Transakcje (filtry, potem nagłówek z kafelkami, potem eksport), dopiero potem dodawanie notatki. Start w nowej sesji od kroku 1 (filtry), decyzja użytkownika z 9.12.2026.
+Kolejność ustalona z użytkownikiem 9.12.2026: najpierw kończymy widok Transakcje (filtry, potem nagłówek z kafelkami, potem eksport), dopiero potem dodawanie notatki.
 
-1. **Filtry, sortowanie i paginacja tabeli** (mockup: wyszukiwarka „Szukaj instrumentu”, segmenty Wszystkie/Long/Short/Bez notatki, „Wszystkie strategie”, „Ostatnie 30 dni”, paginacja pod tabelą). Funkcja pionowa: filtrowanie i paginacja po stronie API (parametry zapytania, LINQ `Where`/`Skip`/`Take`, łączna liczba wyników), bo z OKX przyjdą setki transakcji. Budowanie zapytania z filtrów (`IQueryable`) tak, żeby kafelki z kroku 2 mogły go użyć. Na froncie TanStack Table (`@tanstack/react-table`, v9, `latest` 9.3.1 w dniu sprawdzenia; tutoriale w sieci są często pod v8), struktura wg przewodnika shadcn Data Table: `trades-columns.tsx` w `features/trades/components/`, ogólny `components/data-table.tsx`. Przy okazji ucięta kolumna „Dziennik” (patrz „Do poprawy”).
+1. **Filtry, sortowanie i paginacja tabeli: w trakcie.** Backend A–E zrobiony (patrz „Zrobione”), następny etap G (frontend). Ustalenia z 12.12.2026:
+   - tabela i kafelki to **dwa endpointy** (`GET /api/trades` z paginacją, później `GET /api/trades/stats` bez strony i sortowania) ze wspólnym `ApplyFilters`; nie endpoint na kafelek;
+   - segmenty Wszystkie/Long/Short/Bez notatki wykluczają się jak na mockupie (w API `Direction` i `WithoutNote` są osobne, UI ustawia jeden naraz);
+   - okres na start stała lista (np. 7 / 30 / 90 dni / wszystko), docelowo wybór z kalendarza (shadcn `calendar`); API już przyjmuje `from`/`to`;
+   - 20 wierszy na stronę, bez wyboru w UI (mockup ma 8, bo musiał zmieścić kafelki);
+   - sortowanie (spoza mockupu): data zamknięcia, PnL, R, instrument;
+   - stan filtrów, strony i sortowania w URL (`useSearchParams`), żeby kafelki z kroku 2 czytały te same filtry.
+
+   Zostało:
+   - **G.** Front: schemat `pagedSchema(itemSchema)`, typ filtrów, `strategySchema` (`features/strategies/`).
+   - **H.** `fetchTrades(params)` z `URLSearchParams`, `tradeKeys.list(params)`, `placeholderData: keepPreviousData`.
+   - **I.** Hook stanu filtrów w URL (np. `use-trade-filters.ts`).
+   - **J.** TanStack Table v9 (`@tanstack/react-table`, `latest` 9.3.1 w dniu sprawdzenia; tutoriale w sieci są często pod v8, przed instalacją sprawdzić API v9), struktura wg przewodnika shadcn Data Table: `trades-columns.tsx` w `features/trades/components/`, ogólny `components/data-table.tsx`, sortowanie i paginacja po stronie serwera (`manual*`).
+   - **K.** Pasek filtrów (wyszukiwarka z debounce, segmenty `toggle-group`, `select` strategii i okresu), paginacja pod tabelą, ucięta kolumna „Dziennik” (patrz „Do poprawy”).
 2. **Nagłówek widoku Transakcje i kafelki statystyk** (mockup: tytuł „Transakcje”, podtytuł „36 zamkniętych w ostatnich 30 dniach i 1 otwarta pozycja”, przycisk „Eksportuj CSV” na razie bez akcji, 4 kafelki: Wynik netto „po opłatach i fundingu”, Skuteczność „21 z 36 na plusie”, Profit factor „zyski / straty”, Średni wynik w R „29 transakcji z planem SL”). Kafelki liczone w backendzie (endpoint ze statystykami, agregacje LINQ). Do decyzji na starcie:
    - kafelki liczone dla tych samych filtrów co tabela (to samo zapytanie `IQueryable` z kroku 1);
    - model nie ma otwartych pozycji (`ClosedAt` i `ExitPrice` wymagane) ani osobnego fundingu (jest tylko `Fee`), więc „1 otwarta pozycja” i „po fundingu” nie mają dziś danych: pominąć albo rozszerzyć model;
@@ -214,3 +238,4 @@ Kolejność ustalona z użytkownikiem 9.12.2026: najpierw kończymy widok Transa
 Później (kolejność nieustalona):
 - **Konta giełdowe**: encja `Account`, relacja z `Trade`, widok `/konta-gieldowe`, przełącznik „Wszystkie konta” w sidebarze między logo a „Dodaj notatkę” (wg mockupu) i kropka ostrzeżenia przy linku.
 - **Integracja z OKX** (precyzja cen z `tickSz` instrumentu zamiast `countDecimals`).
+- **Ustawienia** (`/ustawienia`, wzór w „Do poprawy”), w tym zarządzanie strategiami (dodawanie, edycja, usuwanie, a przy usuwaniu `OnDelete(SetNull)` z „Do poprawy”).
