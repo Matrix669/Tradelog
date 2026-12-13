@@ -28,7 +28,8 @@ Kolejność: najpierw web (React + .NET), potem klient w Swift (iOS/macOS) korzy
 
 ### Funkcje pionowo: FE i BE razem
 
-- Każdą funkcję robimy **od końca do końca naraz**: encja i migracja → endpoint w API → wywołanie z frontendu → widok. Przykład: „tabela ostatnich transakcji” to w jednym zadaniu model `Trade`, endpoint `GET /api/trades`, typ i fetch w React i tabela w UI.
+- Każdą funkcję robimy **od końca do końca naraz**: encja i migracja → endpoint w API → **test integracyjny endpointu** → wywołanie z frontendu → widok → **test logiki albo komponentu na froncie**. Przykład: „tabela ostatnich transakcji” to w jednym zadaniu model `Trade`, endpoint `GET /api/trades`, test endpointu, typ i fetch w React, tabela w UI i test jej stanów.
+- **Funkcja bez testu nie jest skończona.** Test API piszemy zaraz po endpoincie, przed frontendem, bo frontend buduje na kształcie odpowiedzi (zastępuje ręczne sprawdzanie w `.http`). Obowiązuje od kroku „Testy” (po filtrach), patrz sekcja „Testy”.
 - Nie budujemy najpierw całego frontendu na mockach, a potem całego backendu (ani odwrotnie).
 - Na początku zadania pokaż, z jakich kroków FE i BE się składa, i idźcie przez nie po kolei, zaczynając zwykle od backendu (bo frontend potrzebuje kształtu danych).
 - Po skończeniu funkcji zaproponuj commit z opisową wiadomością.
@@ -113,6 +114,31 @@ pnpm lint
 - Kolory: w komponentach shadcn i ogólnym UI nazwy shadcn (`bg-primary`, `text-muted-foreground`), w komponentach domenowych tokeny ze specu, gdy niosą znaczenie (`text-profit`, `bg-loss-soft`, `bg-brand-soft`, `text-warning`).
 - Package manager: **pnpm**.
 - Liczby zawsze z `tabular-nums`. Bez monospace.
+
+## Testy
+
+Ustalone 13.12.2026, konfiguracja w kroku „Testy” (po filtrach). Pozycje oznaczone „do ustalenia” rozstrzygamy przy konfiguracji.
+
+Backend:
+- **xUnit**, osobny projekt `Tradelog.Api.Tests` w `backend/`, dodany do `Tradelog.slnx`. `[Fact]` to pojedynczy test, `[Theory]` + `[InlineData]` ten sam test dla wielu danych (odpowiednik `test.each`). Do ustalenia: xUnit v2 czy v3 (inne pakiety, tutoriale często pod v2). Wersje sprawdzić, pakiety Microsoft z linii 10.x.
+- **Testy integracyjne przez `WebApplicationFactory`** (`Microsoft.AspNetCore.Mvc.Testing`): całe API w pamięci i prawdziwe żądania HTTP. Sprawdzają naraz routing, binding query, walidację (`pageSize=101` → 400), SQL i JSON (enumy jako tekst). Sprawdzić, czy w .NET 10 trzeba jeszcze `public partial class Program`.
+- **Prawdziwy Postgres przez Testcontainers**, nigdy EF InMemory ani SQLite (`ILIKE`, kolejność `NULL`-i w sortowaniu, `timestamptz`, `numeric` są specyficzne dla Postgresa, a Microsoft odradza InMemory do testów). Wymaga działającego Dockera.
+- Testy mają własne środowisko i connection string: bez seeda z `DevSeedData` i bez `Migrate()` z `Program.cs` w trybie Development. Migracje stosuje fixture testów, dane każdy test wstawia sam.
+- **Izolacja danych między testami** (do ustalenia): Respawn (czyszczenie tabel między testami), osobna baza na klasę albo transakcja wycofywana po teście. Bez izolacji dane jednego testu psują `totalCount` w następnym.
+- **Równoległość:** xUnit uruchamia klasy równolegle, przy wspólnej bazie ustawić to świadomie (kolekcje testów albo osobne bazy).
+- Asercje: wbudowane `Assert` (FluentAssertions od v8 jest płatne komercyjnie, darmowa alternatywa to Shouldly, na razie niepotrzebna).
+
+Frontend:
+- **Vitest** (konfiguracja Vite, API jak Jest). Najpierw czysta logika (`filters.ts`, `buildQueryString`, `lib/format.ts`, `instrument.ts`).
+- Daty zależne od „dziś” (`toTradeListParams` → `from`) testujemy z `vi.setSystemTime(...)`.
+- **React Testing Library + `user-event`** do komponentów: testujemy to, co widzi użytkownik („jest tekst »Brak«”, „klik w »Spróbuj ponownie« pobiera dane jeszcze raz”), nie szczegóły implementacji.
+- **MSW** przechwytuje żądania na poziomie sieci: działa prawdziwy łańcuch `api-client` → Zod → TanStack Query → komponent, podmieniona jest tylko odpowiedź serwera. Komponent w teście opakowany w router w pamięci (`createMemoryRouter` z początkowym URL, bo filtry są w URL) i osobny `QueryClient` z `retry: false`.
+- **Playwright (E2E)** później, dla 2–3 najważniejszych ścieżek (np. filtr → tabela → URL).
+
+Czego nie robić:
+- Nie gonić za procentem pokrycia.
+- Nie testować komponentów shadcn ani Base UI (cudzy kod).
+- Bez snapshotów całych komponentów (psują się przy każdej zmianie klasy i nikt ich nie czyta).
 
 ## Zasady UI (skrót ze specu)
 
@@ -232,7 +258,7 @@ Kolejność ustalona z użytkownikiem 9.12.2026: najpierw kończymy widok Transa
    Zostało:
    - **J.** TanStack Table v9 (`@tanstack/react-table`, `latest` 9.3.1 w dniu sprawdzenia; tutoriale w sieci są często pod v8, przed instalacją sprawdzić API v9), struktura wg przewodnika shadcn Data Table: `trades-columns.tsx` w `features/trades/components/`, ogólny `components/data-table.tsx`, sortowanie i paginacja po stronie serwera (`manual*`).
    - **K.** Pasek filtrów (wyszukiwarka z debounce, segmenty `toggle-group`, `select` strategii i okresu), paginacja pod tabelą, ucięta kolumna „Dziennik” (patrz „Do poprawy”).
-   - **Po K: testy** (decyzja użytkownika z 13.12.2026: najpierw kończymy filtry, potem testy, nie w środku). Konfiguracja testów backendu i frontendu, testy do tego, co już jest (`ApplyFilters`, `ApplySorting`, `GET /api/trades`, `toTradeListParams`, `setFilters`, `buildQueryString`), i rozszerzenie sposobu pracy „encja → endpoint → fetch → widok” o testy (szczegóły do ustalenia na starcie).
+   - **Po K: testy** (decyzja użytkownika z 13.12.2026: najpierw kończymy filtry, potem testy, nie w środku). Ustalenia w sekcji „Testy”. Kolejność: (1) FE: konfiguracja Vitest i testy `filters.ts`, `buildQueryString`, formaterów; (2) BE: projekt testów, `WebApplicationFactory`, Testcontainers, izolacja, potem testy wsteczne filtrów, sortowania (w tym R z `NULL`-ami na końcu), paginacji i walidacji `GET /api/trades` oraz `GET /api/strategies`; (3) FE: MSW i testy stanów przepisanej tabeli (skeleton, błąd, pusta lista, reset strony po zmianie filtra). Od tego momentu testy idą razem z każdą funkcją.
 2. **Nagłówek widoku Transakcje i kafelki statystyk** (mockup: tytuł „Transakcje”, podtytuł „36 zamkniętych w ostatnich 30 dniach i 1 otwarta pozycja”, przycisk „Eksportuj CSV” na razie bez akcji, 4 kafelki: Wynik netto „po opłatach i fundingu”, Skuteczność „21 z 36 na plusie”, Profit factor „zyski / straty”, Średni wynik w R „29 transakcji z planem SL”). Kafelki liczone w backendzie (endpoint ze statystykami, agregacje LINQ). Do decyzji na starcie:
    - kafelki liczone dla tych samych filtrów co tabela (to samo zapytanie `IQueryable` z kroku 1);
    - model nie ma otwartych pozycji (`ClosedAt` i `ExitPrice` wymagane) ani osobnego fundingu (jest tylko `Fee`), więc „1 otwarta pozycja” i „po fundingu” nie mają dziś danych: pominąć albo rozszerzyć model;
