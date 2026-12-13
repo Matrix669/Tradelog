@@ -33,6 +33,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
+import { useTradeFilters } from "@/features/trades/use-trade-filters"
 
 const TRADE_TABLE_HEADERS = [
   { label: "Instrument" },
@@ -124,7 +125,8 @@ function TradesTableSkeleton() {
 }
 
 export function TradesTable() {
-  const { data, isPending, error, refetch } = useTradesQuery({})
+  const { params } = useTradeFilters()
+  const { data, isPending, error, refetch } = useTradesQuery(params)
   if (isPending) return <TradesTableSkeleton />
   if (!data)
     return (
