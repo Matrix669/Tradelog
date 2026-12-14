@@ -1,29 +1,16 @@
-import { useTradesQuery } from "@/features/trades/queries"
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+  functionalUpdate,
+  useTable,
+  type PaginationState,
+  type SortingState,
+  type Updater,
+} from "@tanstack/react-table"
+import { ChartCandlestick, CircleAlert, RotateCw } from "lucide-react"
 import {
-  countDecimals,
-  formatDateRange,
-  formatDuration,
-  formatPnl,
-  formatPrice,
-  formatQuantity,
-  formatR,
-} from "@/lib/format"
-import {
-  formatInstrumentType,
-  getBaseAsset,
-} from "@/features/trades/instrument"
-import { cn } from "@/lib/utils"
-import { DirectionBadge } from "@/features/trades/components/direction-badge"
-import { ChartCandlestick, CircleAlert, PlusIcon, RotateCw } from "lucide-react"
-import { Skeleton } from "@/components/ui/skeleton"
+  DataTable,
+  DataTableHeader,
+  dataTableFeatures,
+} from "@/components/data-table"
 import { Button } from "@/components/ui/button"
 import {
   Empty,
@@ -33,35 +20,19 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table"
+import {
+  TRADE_HIDDEN_COLUMNS,
+  tradeColumns,
+} from "@/features/trades/components/trades-columns"
+import { PAGE_SIZE, tradeFiltersSchema } from "@/features/trades/filters"
+import { useTradesQuery } from "@/features/trades/queries"
+import type { Trade } from "@/features/trades/schema"
 import { useTradeFilters } from "@/features/trades/use-trade-filters"
+import { cn } from "@/lib/utils"
 
-const TRADE_TABLE_HEADERS = [
-  { label: "Instrument" },
-  { label: "Kierunek" },
-  { label: "Strategia" },
-  { label: "Otwarcie i zamknięcie" },
-  { label: "Wielkość", className: "text-right" },
-  { label: "Śr. cena wejścia → wyjścia", className: "text-right" },
-  { label: "Wynik netto", className: "text-right" },
-  { label: "Dziennik" },
-]
-
-function TradesTableHeader() {
-  return (
-    <TableHeader className="bg-muted [&_tr]:border-b-0">
-      <TableRow className="*:first:pl-4 *:last:pr-4">
-        {TRADE_TABLE_HEADERS.map((item) => (
-          <TableHead
-            key={item.label}
-            className={cn("text-label text-muted-foreground", item.className)}
-          >
-            {item.label}
-          </TableHead>
-        ))}
-      </TableRow>
-    </TableHeader>
-  )
-}
+const NO_TRADES: Trade[] = []
 
 const SKELETON_ROW_COUNT = 6
 
@@ -83,12 +54,17 @@ function SkeletonStack({ widths, alignEnd = false }: SkeletonStackProps) {
   )
 }
 
-function TradesTableSkeleton() {
+type TradesTableSkeletonProps = {
+  header: React.ReactNode
+}
+
+function TradesTableSkeleton({ header }: TradesTableSkeletonProps) {
   return (
     <div className="overflow-hidden rounded-card border">
       <span className="sr-only">Ładowanie transakcji…</span>
-      <Table aria-hidden="true">
-        <TradesTableHeader />
+
+      <Table aria-hidden="true" inert>
+        {header}
         <TableBody className="bg-card">
           {Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
             <TableRow key={index} className="hover:bg-transparent">
@@ -125,9 +101,49 @@ function TradesTableSkeleton() {
 }
 
 export function TradesTable() {
-  const { params } = useTradeFilters()
+  const { filters, params, setFilters } = useTradeFilters()
   const { data, isPending, error, refetch } = useTradesQuery(params)
-  if (isPending) return <TradesTableSkeleton />
+
+  const sorting: SortingState = [
+    { id: filters.sort, desc: filters.dir === "desc" },
+  ]
+  const pagination: PaginationState = {
+    pageIndex: filters.page - 1,
+    pageSize: PAGE_SIZE,
+  }
+
+  function handleSortingChange(updater: Updater<SortingState>) {
+    const [next] = functionalUpdate(updater, sorting)
+    if (!next) return
+    setFilters({
+      sort: tradeFiltersSchema.shape.sort.parse(next.id),
+      dir: next.desc ? "desc" : "asc",
+    })
+  }
+
+  function handlePaginationChange(updater: Updater<PaginationState>) {
+    const next = functionalUpdate(updater, pagination)
+    setFilters({ page: next.pageIndex + 1 })
+  }
+
+  const table = useTable({
+    features: dataTableFeatures,
+    columns: tradeColumns,
+    data: data?.items ?? NO_TRADES,
+    getRowId: (trade) => String(trade.id),
+    initialState: { columnVisibility: TRADE_HIDDEN_COLUMNS },
+    state: { sorting, pagination },
+    onSortingChange: handleSortingChange,
+    onPaginationChange: handlePaginationChange,
+    manualSorting: true,
+    manualPagination: true,
+    rowCount: data?.totalCount,
+    enableSortingRemoval: false,
+    enableMultiSort: false,
+  })
+
+  if (isPending)
+    return <TradesTableSkeleton header={<DataTableHeader table={table} />} />
   if (!data)
     return (
       <Empty className="rounded-card border border-solid bg-card py-12 text-center">
@@ -174,78 +190,5 @@ export function TradesTable() {
     )
   }
 
-  return (
-    <div className="overflow-hidden rounded-card border">
-      <Table>
-        <TradesTableHeader />
-        <TableBody className="bg-card">
-          {data.items.map((item) => {
-            const priceDecimals = Math.max(
-              countDecimals(item.entryPrice),
-              countDecimals(item.exitPrice)
-            )
-
-            const isProfit = item.netPnl > 0
-            const isLoss = item.netPnl < 0
-            return (
-              <TableRow key={item.id}>
-                <TableCell className="p-4">
-                  {item.instrument}
-                  <p className="text-caption text-muted-foreground">
-                    {formatInstrumentType(item.instrumentType, item.leverage)}
-                  </p>
-                </TableCell>
-                <TableCell>
-                  <DirectionBadge direction={item.direction} />
-                </TableCell>
-                <TableCell>
-                  {item.strategyName ?? (
-                    <span className="text-muted-foreground">Brak</span>
-                  )}
-                </TableCell>
-                <TableCell>
-                  {formatDateRange(item.openedAt, item.closedAt)}
-                  <p className="text-label text-muted-foreground">
-                    {formatDuration(item.openedAt, item.closedAt)}
-                  </p>
-                </TableCell>
-                <TableCell className="text-right">
-                  {formatQuantity(item.quantity, getBaseAsset(item.instrument))}
-                </TableCell>
-                <TableCell className="text-right">
-                  {formatPrice(item.entryPrice, priceDecimals)} →{" "}
-                  {formatPrice(item.exitPrice, priceDecimals)}
-                </TableCell>
-                <TableCell>
-                  <div
-                    className={cn(
-                      "grid gap-1 text-right",
-                      isProfit && "text-profit",
-                      isLoss && "text-loss"
-                    )}
-                  >
-                    <span className="text-body-strong">
-                      {formatPnl(item.netPnl)}
-                    </span>
-                    <span className="text-caption">
-                      {formatR(item.rMultiple)}
-                    </span>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div className="max-w-56 truncate">
-                    {item.note ?? (
-                      <span className="flex items-center gap-1 text-body-strong text-warning">
-                        <PlusIcon className="size-4" /> Dodaj notatkę
-                      </span>
-                    )}
-                  </div>
-                </TableCell>
-              </TableRow>
-            )
-          })}
-        </TableBody>
-      </Table>
-    </div>
-  )
+  return <DataTable table={table} />
 }
