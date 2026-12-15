@@ -108,3 +108,18 @@ export function formatRelativeTime(date: Date, now = new Date()): string {
   const diffDays = Math.floor(diffHours / 24)
   return relativeTimeFormatter.format(-diffDays, "day")
 }
+
+type PluralForms = {
+  one: string // 1 transakcja
+  few: string // 2–4, 22–24… transakcje
+  many: string // 0, 5–21, 25… transakcji
+}
+
+const pluralRules = new Intl.PluralRules("pl-PL")
+
+export function formatCount(count: number, forms: PluralForms): string {
+  const category = pluralRules.select(count)
+  const form =
+    category === "one" ? forms.one : category === "few" ? forms.few : forms.many
+  return `${count}\u00A0${form}`
+}

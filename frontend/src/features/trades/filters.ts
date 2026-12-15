@@ -51,6 +51,14 @@ export function isUnfiltered(filters: TradeFilters): boolean {
   )
 }
 
+export function countActiveFilters(filters: TradeFilters): number {
+  return [
+    filters.view !== TRADE_FILTER_DEFAULTS.view,
+    filters.strategy !== undefined,
+    filters.period !== TRADE_FILTER_DEFAULTS.period,
+  ].filter(Boolean).length
+}
+
 const PERIOD_DAYS: Record<TradeFilters["period"], number | undefined> = {
   "7d": 7,
   "30d": 30,

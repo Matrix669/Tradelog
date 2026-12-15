@@ -6,11 +6,24 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useStrategiesQuery } from "@/features/strategies/queries"
+import type { FilterControlSize } from "@/features/trades/components/filter-control-size"
 import { useTradeFilters } from "@/features/trades/use-trade-filters"
+import { cn } from "@/lib/utils"
 
 const ALL_STRATEGIES = "all"
 
-export function TradesStrategyFilter() {
+const TRIGGER_SIZES: Record<FilterControlSize, string> = {
+  default: "data-[size=default]:h-10",
+  touch: "w-full data-[size=default]:h-11",
+}
+
+type TradesStrategyFilterProps = {
+  size?: FilterControlSize
+}
+
+export function TradesStrategyFilter({
+  size = "default",
+}: TradesStrategyFilterProps) {
   const { filters, setFilters } = useTradeFilters()
   const { data: strategies = [] } = useStrategiesQuery()
 
@@ -37,7 +50,10 @@ export function TradesStrategyFilter() {
     >
       <SelectTrigger
         aria-label="Strategia"
-        className="rounded-field border-border-strong bg-card data-[size=default]:h-10"
+        className={cn(
+          "rounded-field border-border-strong bg-card",
+          TRIGGER_SIZES[size]
+        )}
       >
         <SelectValue />
       </SelectTrigger>

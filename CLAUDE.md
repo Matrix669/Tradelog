@@ -150,7 +150,7 @@ Czego nie robić:
 
 ## Stan projektu
 
-Ostatnia aktualizacja: 15.12.2026. Krok 1 „Filtry”: backend (A–E) i frontend G–K1 zrobione, następny etap K2 (filtry na telefonie).
+Ostatnia aktualizacja: 15.12.2026. Krok 1 „Filtry” skończony (backend A–E, frontend G–K2). Następny krok: „Testy”.
 
 ### Zrobione
 
@@ -218,6 +218,12 @@ Filtry, sortowanie i paginacja, frontend (krok 1, etapy G–H):
   - `lib/pagination.ts`: `getPageItems(page, pageCount)` zwraca numery i wielokropki (`"start-ellipsis"`/`"end-ellipsis"`, dwa różne, żeby były unikalnymi kluczami), zawsze 7 elementów przy ponad 7 stronach (1 … 5 6 7 … 12), żeby przyciski nie skakały. Czysta funkcja, do przetestowania w kroku „Testy” (`test.each`).
   - Sortowanie: jedna kolumna naraz (`enableMultiSort: false`). Trzecie kliknięcie zdejmuje sortowanie (`enableSortingRemoval` domyślnie włączone), a `handleSortingChange` zamienia pustą tablicę na domyślne `closedAt desc`.
   - Stany pustej tabeli, po kolei: strona za końcem (`items` puste, `totalCount > 0`) → „Przejdź do pierwszej strony”; aktywne filtry → „Brak transakcji dla tych filtrów” + „Wyczyść filtry”; bez filtrów → „Nie masz jeszcze transakcji”.
+- Etap K2, filtry na telefonie (pisane przeze mnie, Claude). Próg `md` (768 px, nie 960 px sidebara): między 768 a 960 px treść ma całą szerokość ekranu i pełny pasek mieści się w dwóch liniach.
+  - `TradesFiltersBar`: wyszukiwarka renderowana raz (jeden stan i debounce), segmenty i selecty `hidden md:…`, przycisk „Filtry” `md:hidden`. Przełączanie klasami, nie `useIsMobile` (bez mignięcia przy pierwszym renderze).
+  - `trades-filters-sheet.tsx`: przycisk „Filtry” (`Funnel`, odznaka z `countActiveFilters`, `aria-label` z liczbą) otwiera shadcn `sheet` `side="bottom"` (`rounded-t-dialog`, `max-h-[85dvh]`, `pb-[env(safe-area-inset-bottom)]`, własny „X” z polską etykietą zamiast domyślnego „Close”). W środku te same kontrolki z podpisami „Pokaż”, „Strategia”, „Okres”. Stopka: „Wyczyść” (wraca do wartości domyślnych, nie do „Cały okres” jak `clearFilters`, żeby zgadzało się z licznikiem) i „Pokaż N transakcji” (`SheetClose`). Liczba z `useTradesQuery(params)` (ten sam klucz co tabela, z cache), przy `isPlaceholderData` tekst bez liczby, żeby nie pokazywać wyniku poprzednich filtrów.
+  - Kontrolki filtrów mają prop `size?: FilterControlSize` (`"default"` 40 px w pasku, `"touch"` 44 px i pełna szerokość w arkuszu, segmenty `flex-1`), klasy w mapach `Record<FilterControlSize, string>`.
+  - `filters.ts`: `countActiveFilters(filters)` (segment, strategia, okres różne od domyślnych; bez wyszukiwania). `lib/format.ts`: `formatCount(count, { one, few, many })` przez `Intl.PluralRules("pl-PL")` („1 transakcję”, „22 transakcje”, „12 transakcji”).
+  - Paginacja poniżej `sm`: tylko „‹ 2 z 5 ›” (zakres i numery `max-sm:hidden`), przy jednej stronie sam zakres.
 - Dwa identyczne GET w dev to `StrictMode` (montowanie, odmontowanie, ponowne montowanie): TanStack przerywa pierwsze zapytanie, bo `queryFn` używa `signal`, i wysyła je jeszcze raz. W buildzie produkcyjnym jest jedno.
 
 ### Konwencje frontendu (ustalone)
@@ -251,6 +257,8 @@ Frontend:
 - Skrót Ctrl/Cmd + B (`SIDEBAR_KEYBOARD_SHORTCUT`) zwija sidebar na desktopie, choć nie ma tam triggera. Zdecydować, czy zostawić.
 - Animacja zmiany motywu „jak farba” (View Transitions API: `document.startViewTransition` + `clip-path: circle()` przez `element.animate` z `pseudoElement: "::view-transition-new(root)"`). Wymaga wyjątku od „tylko Tailwind” (wyłączenie domyślnego przenikania w `index.css`) i sprawdzenia, czy `flushSync` wystarczy, skoro `ThemeProvider` zmienia klasę w `useEffect`. Odłożone.
 
+- Segmenty (`TradesViewFilter`) są na Base UI `Tabs`, bo dają animowany wskaźnik. Semantycznie to wybór jednej opcji (segmented control), a nie zakładki z panelami: czytnik ekranu mówi „karta, 1 z 4”. Sprawdzić Base UI `RadioGroup` (albo `ToggleGroup`) z tym samym wskaźnikiem.
+
 Backend:
 - FK `Trades.StrategyId` bez `ON DELETE`: usunięcie używanej strategii skończy się błędem. Przy usuwaniu strategii: `OnDelete(DeleteBehavior.SetNull)` i nowa migracja.
 - Rzeczywista odpowiedź API jest poprawna (JSON, enumy jako tekst), ale **schemat OpenAPI** (`/openapi/v1.json`, przykład w Scalarze) opisuje enumy jako liczby, a odpowiedź jako `text/plain`. Ważne przed generowaniem typów TS/Swift z OpenAPI. Do sprawdzenia i poprawy (konfiguracja JSON widziana przez OpenAPI, `[Produces("application/json")]`).
@@ -260,7 +268,7 @@ Backend:
 ### Następne kroki (w tej kolejności)
 Kolejność ustalona z użytkownikiem 9.12.2026: najpierw kończymy widok Transakcje (filtry, potem nagłówek z kafelkami, potem eksport), dopiero potem dodawanie notatki.
 
-1. **Filtry, sortowanie i paginacja tabeli: w trakcie.** Backend A–E i frontend G–K1 zrobione (patrz „Zrobione”), następny etap K2. Ustalenia z 12.12.2026:
+1. **Filtry, sortowanie i paginacja tabeli: zrobione** (backend A–E, frontend G–K2, patrz „Zrobione”). Ustalenia z 12.12.2026:
    - tabela i kafelki to **dwa endpointy** (`GET /api/trades` z paginacją, później `GET /api/trades/stats` bez strony i sortowania) ze wspólnym `ApplyFilters`; nie endpoint na kafelek;
    - segmenty Wszystkie/Long/Short/Bez notatki wykluczają się jak na mockupie (w API `Direction` i `WithoutNote` są osobne, UI ustawia jeden naraz);
    - okres na start stała lista (np. 7 / 30 / 90 dni / wszystko), docelowo wybór z kalendarza (shadcn `calendar`); API już przyjmuje `from`/`to`;
@@ -269,8 +277,7 @@ Kolejność ustalona z użytkownikiem 9.12.2026: najpierw kończymy widok Transa
    - stan filtrów, strony i sortowania w URL (`useSearchParams`), żeby kafelki z kroku 2 czytały te same filtry.
 
    Zostało:
-   - **K2.** Wersja na telefon (K1, desktop, zrobione). Kontrolki filtrów z K1 to osobne komponenty korzystające z `useTradeFilters()`, ten sam kod w pasku i w arkuszu. Na telefonie (poniżej `sidebar:` = 960 px, do potwierdzenia przy K): wyszukiwarka na wierzchu + przycisk „Filtry” z ikoną `Funnel` i licznikiem aktywnych filtrów, otwierający shadcn `sheet` z `side="bottom"` (segmenty, strategia, okres jeden pod drugim, cele dotyku min. 44 px). Zmiany od razu (filtry w URL, bez stanu „szkicu” i bez „Zastosuj”), na dole przycisk zamykający „Pokaż N transakcji” z `totalCount`. Nie dropdown (trzy grupy i `select`y w popoverze są niewygodne na telefonie), nie panel z boku (z lewej jest sidebar). Tabela na telefonie przewija się w poziomie (bez listy kart), sortowanie zostaje w nagłówkach.
-   - **Po K: testy** (decyzja użytkownika z 13.12.2026: najpierw kończymy filtry, potem testy, nie w środku). Ustalenia w sekcji „Testy”. Kolejność: (1) FE: konfiguracja Vitest i testy `filters.ts`, `buildQueryString`, formaterów; (2) BE: projekt testów, `WebApplicationFactory`, Testcontainers, izolacja, potem testy wsteczne filtrów, sortowania (w tym R z `NULL`-ami na końcu), paginacji i walidacji `GET /api/trades` oraz `GET /api/strategies`; (3) FE: MSW i testy stanów przepisanej tabeli (skeleton, błąd, pusta lista, reset strony po zmianie filtra). Od tego momentu testy idą razem z każdą funkcją.
+   - **Po K: testy** (decyzja użytkownika z 13.12.2026: najpierw kończymy filtry, potem testy, nie w środku). Ustalenia w sekcji „Testy”. Kolejność: (1) FE: konfiguracja Vitest i testy `filters.ts` (w tym `countActiveFilters`), `buildQueryString`, formaterów (w tym `formatCount`), `getPageItems`; (2) BE: projekt testów, `WebApplicationFactory`, Testcontainers, izolacja, potem testy wsteczne filtrów, sortowania (w tym R z `NULL`-ami na końcu), paginacji i walidacji `GET /api/trades` oraz `GET /api/strategies`; (3) FE: MSW i testy stanów przepisanej tabeli (skeleton, błąd, pusta lista, reset strony po zmianie filtra). Od tego momentu testy idą razem z każdą funkcją.
 2. **Nagłówek widoku Transakcje i kafelki statystyk** (mockup: tytuł „Transakcje”, podtytuł „36 zamkniętych w ostatnich 30 dniach i 1 otwarta pozycja”, przycisk „Eksportuj CSV” na razie bez akcji, 4 kafelki: Wynik netto „po opłatach i fundingu”, Skuteczność „21 z 36 na plusie”, Profit factor „zyski / straty”, Średni wynik w R „29 transakcji z planem SL”). Kafelki liczone w backendzie (endpoint ze statystykami, agregacje LINQ). Do decyzji na starcie:
    - kafelki liczone dla tych samych filtrów co tabela (to samo zapytanie `IQueryable` z kroku 1);
    - model nie ma otwartych pozycji (`ClosedAt` i `ExitPrice` wymagane) ani osobnego fundingu (jest tylko `Fee`), więc „1 otwarta pozycja” i „po fundingu” nie mają dziś danych: pominąć albo rozszerzyć model;

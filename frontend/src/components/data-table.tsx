@@ -118,8 +118,13 @@ export function DataTablePagination<TData extends RowData>({
   const lastRow = Math.min(firstRow + pageSize - 1, rowCount)
 
   return (
-    <div className="flex items-center justify-between gap-4 text-body text-muted-foreground">
-      <span className="text-caption text-muted-foreground tabular-nums">
+    <div className="flex items-center justify-between gap-4 text-body text-muted-foreground max-sm:justify-center">
+      <span
+        className={cn(
+          "text-caption text-muted-foreground tabular-nums",
+          pageCount > 1 && "max-sm:hidden"
+        )}
+      >
         {firstRow}–{lastRow} z {rowCount}
       </span>
       {pageCount > 1 && (
@@ -142,7 +147,7 @@ export function DataTablePagination<TData extends RowData>({
                 aria-label={`Strona ${item}`}
                 aria-current={item === page ? "page" : undefined}
                 onClick={() => table.setPageIndex(item - 1)}
-                className="text-muted-foregroundforeground text-label tabular-nums aria-[current=page]:bg-brand-soft aria-[current=page]:text-brand"
+                className="text-label text-muted-foreground tabular-nums aria-[current=page]:bg-brand-soft aria-[current=page]:text-brand max-sm:hidden"
               >
                 {item}
               </Button>
@@ -150,12 +155,15 @@ export function DataTablePagination<TData extends RowData>({
               <span
                 key={item}
                 aria-hidden="true"
-                className="flex size-7 items-center justify-center"
+                className="flex size-7 items-center justify-center max-sm:hidden"
               >
                 …
               </span>
             )
           )}
+          <span className="px-2 text-label tabular-nums sm:hidden">
+            {page} z {pageCount}
+          </span>
           <Button
             variant="ghost"
             size="icon-sm"

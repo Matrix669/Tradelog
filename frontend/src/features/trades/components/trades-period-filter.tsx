@@ -7,7 +7,9 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { PERIOD_LABELS, tradeFiltersSchema } from "@/features/trades/filters"
+import type { FilterControlSize } from "@/features/trades/components/filter-control-size"
 import { useTradeFilters } from "@/features/trades/use-trade-filters"
+import { cn } from "@/lib/utils"
 
 const PERIODS = ["7d", "30d", "90d", "all"] as const
 const items = PERIODS.map((period) => ({
@@ -15,7 +17,18 @@ const items = PERIODS.map((period) => ({
   label: PERIOD_LABELS[period],
 }))
 
-export function TradesPeriodFilter() {
+const TRIGGER_SIZES: Record<FilterControlSize, string> = {
+  default: "data-[size=default]:h-10",
+  touch: "w-full data-[size=default]:h-11",
+}
+
+type TradesPeriodFilterProps = {
+  size?: FilterControlSize
+}
+
+export function TradesPeriodFilter({
+  size = "default",
+}: TradesPeriodFilterProps) {
   const { filters, setFilters } = useTradeFilters()
 
   return (
@@ -28,7 +41,10 @@ export function TradesPeriodFilter() {
     >
       <SelectTrigger
         aria-label="Okres"
-        className="rounded-field border-border-strong bg-card data-[size=default]:h-10"
+        className={cn(
+          "rounded-field border-border-strong bg-card",
+          TRIGGER_SIZES[size]
+        )}
       >
         <CalendarDays aria-hidden="true" className="text-muted-foreground" />
         <SelectValue />
