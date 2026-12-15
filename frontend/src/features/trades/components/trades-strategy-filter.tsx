@@ -44,7 +44,7 @@ export function TradesStrategyFilter() {
       <SelectContent
         alignItemWithTrigger={false}
         align="end"
-        className="scroll-auto rounded-field p-1.5 shadow-float"
+        className="w-auto max-w-72 min-w-(--anchor-width) rounded-field p-1.5 shadow-float"
       >
         {items.map((item) => (
           <SelectItem

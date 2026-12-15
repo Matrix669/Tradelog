@@ -59,7 +59,7 @@ export function TradesSearch({ className }: TradesSearchProps) {
           type="button"
           onClick={handleClear}
           aria-label="Wyczyść wyszukiwanie"
-          className="absolute top-1/2 right-10 flex size-6 -translate-y-1/2 items-center justify-center rounded-field text-muted-foreground hover:text-foreground"
+          className="absolute top-1/2 right-2 flex size-6 -translate-y-1/2 items-center justify-center rounded-field text-muted-foreground hover:text-foreground"
         >
           <X className="size-4" />
         </button>
