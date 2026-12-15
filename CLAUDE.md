@@ -150,7 +150,7 @@ Czego nie robić:
 
 ## Stan projektu
 
-Ostatnia aktualizacja: 15.12.2026. Krok 1 „Filtry” skończony (backend A–E, frontend G–K2). Następny krok: „Testy”.
+Ostatnia aktualizacja: 15.12.2026. Krok 1 „Filtry” skończony (backend A–E, frontend G–K2, wszystko zacommitowane). **Następna sesja zaczyna od testów, część (1): plan konfiguracji Vitest i testów czystych funkcji frontendu** (patrz „Po K: testy” w „Następnych krokach”), potem (2) backend i (3) komponenty. Po testach własny zakres dat (krok 2).
 
 ### Zrobione
 
@@ -271,20 +271,21 @@ Kolejność ustalona z użytkownikiem 9.12.2026: najpierw kończymy widok Transa
 1. **Filtry, sortowanie i paginacja tabeli: zrobione** (backend A–E, frontend G–K2, patrz „Zrobione”). Ustalenia z 12.12.2026:
    - tabela i kafelki to **dwa endpointy** (`GET /api/trades` z paginacją, później `GET /api/trades/stats` bez strony i sortowania) ze wspólnym `ApplyFilters`; nie endpoint na kafelek;
    - segmenty Wszystkie/Long/Short/Bez notatki wykluczają się jak na mockupie (w API `Direction` i `WithoutNote` są osobne, UI ustawia jeden naraz);
-   - okres na start stała lista (np. 7 / 30 / 90 dni / wszystko), docelowo wybór z kalendarza (shadcn `calendar`); API już przyjmuje `from`/`to`;
+   - okres na start stała lista (7 / 30 / 90 dni / wszystko), potem dodatkowo własny zakres z kalendarza (krok 2); API już przyjmuje `from`/`to`;
    - 20 wierszy na stronę, bez wyboru w UI (mockup ma 8, bo musiał zmieścić kafelki);
    - sortowanie (spoza mockupu): data zamknięcia, PnL, R, instrument;
    - stan filtrów, strony i sortowania w URL (`useSearchParams`), żeby kafelki z kroku 2 czytały te same filtry.
 
    Zostało:
    - **Po K: testy** (decyzja użytkownika z 13.12.2026: najpierw kończymy filtry, potem testy, nie w środku). Ustalenia w sekcji „Testy”. Kolejność: (1) FE: konfiguracja Vitest i testy `filters.ts` (w tym `countActiveFilters`), `buildQueryString`, formaterów (w tym `formatCount`), `getPageItems`; (2) BE: projekt testów, `WebApplicationFactory`, Testcontainers, izolacja, potem testy wsteczne filtrów, sortowania (w tym R z `NULL`-ami na końcu), paginacji i walidacji `GET /api/trades` oraz `GET /api/strategies`; (3) FE: MSW i testy stanów przepisanej tabeli (skeleton, błąd, pusta lista, reset strony po zmianie filtra). Od tego momentu testy idą razem z każdą funkcją.
-2. **Nagłówek widoku Transakcje i kafelki statystyk** (mockup: tytuł „Transakcje”, podtytuł „36 zamkniętych w ostatnich 30 dniach i 1 otwarta pozycja”, przycisk „Eksportuj CSV” na razie bez akcji, 4 kafelki: Wynik netto „po opłatach i fundingu”, Skuteczność „21 z 36 na plusie”, Profit factor „zyski / straty”, Średni wynik w R „29 transakcji z planem SL”). Kafelki liczone w backendzie (endpoint ze statystykami, agregacje LINQ). Do decyzji na starcie:
+2. **Własny zakres dat w filtrze okresu** (ustalone 15.12.2026: po testach, przed kafelkami). Stałe opcje zostają, dochodzi „Własny zakres…” otwierający shadcn `calendar` (tryb zakresu). W URL `period=custom` + `from`/`to` (daty lokalne, `yyyy-MM-dd`), w `toTradeListParams` `from` = lokalna północ dnia początkowego, `to` = lokalna północ dnia **po** końcowym (w API `To` jest wyłączne). Pierwsza funkcja w trybie z testami: Vitest dla `filters.ts` (granice dni, `vi.setSystemTime`, zepsute daty w URL → `.catch`), test integracyjny API dla granic `from`/`to`. Do decyzji przy planie: jak kalendarz wygląda w arkuszu na telefonie (mało miejsca, zakres to dwa kliknięcia) i czy blokować daty w przyszłości.
+3. **Nagłówek widoku Transakcje i kafelki statystyk** (mockup: tytuł „Transakcje”, podtytuł „36 zamkniętych w ostatnich 30 dniach i 1 otwarta pozycja”, przycisk „Eksportuj CSV” na razie bez akcji, 4 kafelki: Wynik netto „po opłatach i fundingu”, Skuteczność „21 z 36 na plusie”, Profit factor „zyski / straty”, Średni wynik w R „29 transakcji z planem SL”). Kafelki liczone w backendzie (endpoint ze statystykami, agregacje LINQ). Do decyzji na starcie:
    - kafelki liczone dla tych samych filtrów co tabela (to samo zapytanie `IQueryable` z kroku 1);
    - model nie ma otwartych pozycji (`ClosedAt` i `ExitPrice` wymagane) ani osobnego fundingu (jest tylko `Fee`), więc „1 otwarta pozycja” i „po fundingu” nie mają dziś danych: pominąć albo rozszerzyć model;
    - seed liczy daty od dnia seedowania (`DateTime.UtcNow.Date`), więc z czasem wypadnie poza „ostatnie 30 dni” (reset bazy odświeża daty).
-3. **Eksport CSV** z przycisku w nagłówku. Po filtrach, bo eksport ma uwzględniać aktywne filtry, a przy paginacji frontend nie ma wszystkich wierszy (eksport po stronie API).
-4. **Tagi**: encja `Tag` z kolorem, relacja wiele do wielu z `Trade`, kropki tagów w kolumnie Dziennik. Mockup pokazuje w Dzienniku same tagi, spec tagi + fragment notatki w jednej linii. Decyzja przy tagach. Potrzebne przed drawerem, bo drawer edytuje tagi.
-5. **Dodawanie notatki**: drawer „Notatka do transakcji” otwierany z sidebara („Dodaj notatkę”) i z wiersza tabeli (wg mockupu: karta transakcji, nastrój 5 ikon, strategia, ocena 5 kropek, tagi, notatka, zrzut ekranu, „Ctrl + Enter zapisuje”). Pierwsza mutacja (`useMutation`), razem z nią toasty (`pnpm dlx shadcn@latest add sonner`). „Dodaj notatkę” w tabeli staje się wtedy `<button>`. Z sidebara trzeba najpierw wybrać transakcję.
+4. **Eksport CSV** z przycisku w nagłówku. Po filtrach, bo eksport ma uwzględniać aktywne filtry, a przy paginacji frontend nie ma wszystkich wierszy (eksport po stronie API).
+5. **Tagi**: encja `Tag` z kolorem, relacja wiele do wielu z `Trade`, kropki tagów w kolumnie Dziennik. Mockup pokazuje w Dzienniku same tagi, spec tagi + fragment notatki w jednej linii. Decyzja przy tagach. Potrzebne przed drawerem, bo drawer edytuje tagi.
+6. **Dodawanie notatki**: drawer „Notatka do transakcji” otwierany z sidebara („Dodaj notatkę”) i z wiersza tabeli (wg mockupu: karta transakcji, nastrój 5 ikon, strategia, ocena 5 kropek, tagi, notatka, zrzut ekranu, „Ctrl + Enter zapisuje”). Pierwsza mutacja (`useMutation`), razem z nią toasty (`pnpm dlx shadcn@latest add sonner`). „Dodaj notatkę” w tabeli staje się wtedy `<button>`. Z sidebara trzeba najpierw wybrać transakcję.
 
 Później (kolejność nieustalona):
 - **Konta giełdowe**: encja `Account`, relacja z `Trade`, widok `/konta-gieldowe`, przełącznik „Wszystkie konta” w sidebarze między logo a „Dodaj notatkę” (wg mockupu) i kropka ostrzeżenia przy linku.
