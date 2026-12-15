@@ -9,8 +9,6 @@ import {
 import { PERIOD_LABELS, tradeFiltersSchema } from "@/features/trades/filters"
 import { useTradeFilters } from "@/features/trades/use-trade-filters"
 
-// Kolejność na liście. `PERIOD_LABELS` daje do niej teksty, a `items` pozwala
-// `SelectValue` pokazać etykietę zamiast surowej wartości ("30d").
 const PERIODS = ["7d", "30d", "90d", "all"] as const
 const items = PERIODS.map((period) => ({
   value: period,
@@ -38,13 +36,13 @@ export function TradesPeriodFilter() {
       <SelectContent
         alignItemWithTrigger={false}
         align="end"
-        className="rounded-field shadow-float"
+        className="rounded-field p-1.5 shadow-float"
       >
         {items.map((item) => (
           <SelectItem
             key={item.value}
             value={item.value}
-            className="rounded-field"
+            className="min-h-9 cursor-pointer rounded-field py-2 pr-9 pl-3"
           >
             {item.label}
           </SelectItem>

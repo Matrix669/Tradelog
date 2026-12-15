@@ -8,8 +8,6 @@ import {
 import { useStrategiesQuery } from "@/features/strategies/queries"
 import { useTradeFilters } from "@/features/trades/use-trade-filters"
 
-// Select trzyma wartości jako tekst. "all" oznacza brak filtra (w URL nie ma
-// wtedy `strategy`), reszta to id strategii zamienione na string.
 const ALL_STRATEGIES = "all"
 
 export function TradesStrategyFilter() {
@@ -46,13 +44,13 @@ export function TradesStrategyFilter() {
       <SelectContent
         alignItemWithTrigger={false}
         align="end"
-        className="rounded-field shadow-float"
+        className="scroll-auto rounded-field p-1.5 shadow-float"
       >
         {items.map((item) => (
           <SelectItem
             key={item.value}
             value={item.value}
-            className="rounded-field"
+            className="min-h-9 cursor-pointer rounded-field py-2 pr-9 pl-3"
           >
             {item.label}
           </SelectItem>

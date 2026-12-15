@@ -8,7 +8,7 @@ export function AppLayout() {
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset>
+      <SidebarInset className="min-w-0">
         <TopBar />
         <PageContainer className="py-6">
           <Outlet />
