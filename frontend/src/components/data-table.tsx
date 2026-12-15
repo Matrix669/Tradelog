@@ -17,6 +17,7 @@ import {
   ChevronRight,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { getPageItems } from "@/lib/pagination"
 import {
   Table,
   TableBody,
@@ -73,10 +74,12 @@ export function DataTableHeader<TData extends RowData>({
 
 type DataTableProps<TData extends RowData> = {
   table: DataTableInstance<TData>
+  footer?: ReactNode
 }
 
 export function DataTable<TData extends RowData>({
   table,
+  footer,
 }: DataTableProps<TData>) {
   return (
     <div className="overflow-hidden rounded-card border">
@@ -94,6 +97,7 @@ export function DataTable<TData extends RowData>({
           ))}
         </TableBody>
       </Table>
+      {footer && <div className="border-t bg-card px-4 py-3">{footer}</div>}
     </div>
   )
 }
@@ -105,40 +109,65 @@ type DataTablePaginationProps<TData extends RowData> = {
 export function DataTablePagination<TData extends RowData>({
   table,
 }: DataTablePaginationProps<TData>) {
+  const { pageIndex, pageSize } = table.state.pagination
+  const rowCount = table.getRowCount()
   const pageCount = table.getPageCount()
-  if (pageCount <= 1) return null
+  const page = pageIndex + 1
 
-  const page = table.state.pagination.pageIndex + 1
+  const firstRow = pageIndex * pageSize + 1
+  const lastRow = Math.min(firstRow + pageSize - 1, rowCount)
 
   return (
-    <nav
-      aria-label="Strony"
-      className="flex items-center justify-end gap-3 text-body text-muted-foreground"
-    >
-      <span className="tabular-nums">
-        Strona {page} z {pageCount}
+    <div className="flex items-center justify-between gap-4 text-body text-muted-foreground">
+      <span className="text-caption text-muted-foreground tabular-nums">
+        {firstRow}–{lastRow} z {rowCount}
       </span>
-      <div className="flex gap-2">
-        <Button
-          variant="outline"
-          size="icon-lg"
-          aria-label="Poprzednia strona"
-          disabled={!table.getCanPreviousPage()}
-          onClick={() => table.previousPage()}
-        >
-          <ChevronLeft />
-        </Button>
-        <Button
-          variant="outline"
-          size="icon-lg"
-          aria-label="Następna strona"
-          disabled={!table.getCanNextPage()}
-          onClick={() => table.nextPage()}
-        >
-          <ChevronRight />
-        </Button>
-      </div>
-    </nav>
+      {pageCount > 1 && (
+        <nav aria-label="Strony" className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Poprzednia strona"
+            disabled={!table.getCanPreviousPage()}
+            onClick={() => table.previousPage()}
+          >
+            <ChevronLeft />
+          </Button>
+          {getPageItems(page, pageCount).map((item) =>
+            typeof item === "number" ? (
+              <Button
+                key={item}
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`Strona ${item}`}
+                aria-current={item === page ? "page" : undefined}
+                onClick={() => table.setPageIndex(item - 1)}
+                className="text-muted-foregroundforeground text-label tabular-nums aria-[current=page]:bg-brand-soft aria-[current=page]:text-brand"
+              >
+                {item}
+              </Button>
+            ) : (
+              <span
+                key={item}
+                aria-hidden="true"
+                className="flex size-7 items-center justify-center"
+              >
+                …
+              </span>
+            )
+          )}
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Następna strona"
+            disabled={!table.getCanNextPage()}
+            onClick={() => table.nextPage()}
+          >
+            <ChevronRight />
+          </Button>
+        </nav>
+      )}
+    </div>
   )
 }
 

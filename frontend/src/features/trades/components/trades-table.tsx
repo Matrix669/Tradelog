@@ -245,9 +245,6 @@ export function TradesTable() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <DataTable table={table} />
-      <DataTablePagination table={table} />
-    </div>
+    <DataTable table={table} footer={<DataTablePagination table={table} />} />
   )
 }
