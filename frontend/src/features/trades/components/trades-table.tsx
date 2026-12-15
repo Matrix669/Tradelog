@@ -5,10 +5,11 @@ import {
   type SortingState,
   type Updater,
 } from "@tanstack/react-table"
-import { ChartCandlestick, CircleAlert, RotateCw } from "lucide-react"
+import { ChartCandlestick, CircleAlert, RotateCw, SearchX } from "lucide-react"
 import {
   DataTable,
   DataTableHeader,
+  DataTablePagination,
   dataTableFeatures,
 } from "@/components/data-table"
 import { Button } from "@/components/ui/button"
@@ -26,7 +27,12 @@ import {
   TRADE_HIDDEN_COLUMNS,
   tradeColumns,
 } from "@/features/trades/components/trades-columns"
-import { PAGE_SIZE, tradeFiltersSchema } from "@/features/trades/filters"
+import {
+  isUnfiltered,
+  PAGE_SIZE,
+  TRADE_FILTER_DEFAULTS,
+  tradeFiltersSchema,
+} from "@/features/trades/filters"
 import { useTradesQuery } from "@/features/trades/queries"
 import type { Trade } from "@/features/trades/schema"
 import { useTradeFilters } from "@/features/trades/use-trade-filters"
@@ -101,7 +107,7 @@ function TradesTableSkeleton({ header }: TradesTableSkeletonProps) {
 }
 
 export function TradesTable() {
-  const { filters, params, setFilters } = useTradeFilters()
+  const { filters, params, setFilters, clearFilters } = useTradeFilters()
   const { data, isPending, error, refetch } = useTradesQuery(params)
 
   const sorting: SortingState = [
@@ -114,7 +120,13 @@ export function TradesTable() {
 
   function handleSortingChange(updater: Updater<SortingState>) {
     const [next] = functionalUpdate(updater, sorting)
-    if (!next) return
+    if (!next) {
+      setFilters({
+        sort: TRADE_FILTER_DEFAULTS.sort,
+        dir: TRADE_FILTER_DEFAULTS.dir,
+      })
+      return
+    }
     setFilters({
       sort: tradeFiltersSchema.shape.sort.parse(next.id),
       dir: next.desc ? "desc" : "asc",
@@ -138,7 +150,6 @@ export function TradesTable() {
     manualSorting: true,
     manualPagination: true,
     rowCount: data?.totalCount,
-    enableSortingRemoval: false,
     enableMultiSort: false,
   })
 
@@ -172,6 +183,49 @@ export function TradesTable() {
       </Empty>
     )
 
+  if (data.items.length === 0 && data.totalCount > 0) {
+    return (
+      <Empty className="rounded-card border border-solid bg-card">
+        <EmptyHeader>
+          <EmptyTitle className="text-card-title">
+            Ta strona jest pusta
+          </EmptyTitle>
+          <EmptyDescription>
+            Transakcje pasujące do filtrów są na wcześniejszych stronach
+          </EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Button variant="outline" onClick={() => setFilters({ page: 1 })}>
+            Przejdź do pierwszej strony
+          </Button>
+        </EmptyContent>
+      </Empty>
+    )
+  }
+
+  if (data.items.length === 0 && !isUnfiltered(filters)) {
+    return (
+      <Empty className="rounded-card border border-solid bg-card">
+        <EmptyHeader>
+          <EmptyMedia variant="icon" className="bg-brand-soft text-brand">
+            <SearchX />
+          </EmptyMedia>
+          <EmptyTitle className="text-card-title">
+            Brak transakcji dla tych filtrów
+          </EmptyTitle>
+          <EmptyDescription>
+            Zmień wyszukiwanie, kierunek, strategię albo okres
+          </EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Button variant="outline" onClick={clearFilters}>
+            Wyczyść filtry
+          </Button>
+        </EmptyContent>
+      </Empty>
+    )
+  }
+
   if (data.items.length === 0) {
     return (
       <Empty className="rounded-card border border-solid bg-card">
@@ -190,5 +244,10 @@ export function TradesTable() {
     )
   }
 
-  return <DataTable table={table} />
+  return (
+    <div className="flex flex-col gap-4">
+      <DataTable table={table} />
+      <DataTablePagination table={table} />
+    </div>
+  )
 }

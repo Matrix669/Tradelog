@@ -9,7 +9,14 @@ import {
   type ReactTable,
   type RowData,
 } from "@tanstack/react-table"
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react"
+import { Button } from "@/components/ui/button"
 import {
   Table,
   TableBody,
@@ -88,6 +95,50 @@ export function DataTable<TData extends RowData>({
         </TableBody>
       </Table>
     </div>
+  )
+}
+
+type DataTablePaginationProps<TData extends RowData> = {
+  table: DataTableInstance<TData>
+}
+
+export function DataTablePagination<TData extends RowData>({
+  table,
+}: DataTablePaginationProps<TData>) {
+  const pageCount = table.getPageCount()
+  if (pageCount <= 1) return null
+
+  const page = table.state.pagination.pageIndex + 1
+
+  return (
+    <nav
+      aria-label="Strony"
+      className="flex items-center justify-end gap-3 text-body text-muted-foreground"
+    >
+      <span className="tabular-nums">
+        Strona {page} z {pageCount}
+      </span>
+      <div className="flex gap-2">
+        <Button
+          variant="outline"
+          size="icon-lg"
+          aria-label="Poprzednia strona"
+          disabled={!table.getCanPreviousPage()}
+          onClick={() => table.previousPage()}
+        >
+          <ChevronLeft />
+        </Button>
+        <Button
+          variant="outline"
+          size="icon-lg"
+          aria-label="Następna strona"
+          disabled={!table.getCanNextPage()}
+          onClick={() => table.nextPage()}
+        >
+          <ChevronRight />
+        </Button>
+      </div>
+    </nav>
   )
 }
 

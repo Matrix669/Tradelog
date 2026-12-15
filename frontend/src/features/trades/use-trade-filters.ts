@@ -11,7 +11,10 @@ export function useTradeFilters() {
   const filters = tradeFiltersSchema.parse(Object.fromEntries(searchParams))
   const params = toTradeListParams(filters)
 
-  function setFilters(patch: Partial<TradeFilters>) {
+  function setFilters(
+    patch: Partial<TradeFilters>,
+    options?: { replace?: boolean }
+  ) {
     const next: TradeFilters = {
       ...filters,
       page: TRADE_FILTER_DEFAULTS.page,
@@ -23,8 +26,17 @@ export function useTradeFilters() {
       if (value === undefined || value === defaults[key]) continue
       nextSearchParams.set(key, String(value))
     }
-    setSearchParams(nextSearchParams)
+    setSearchParams(nextSearchParams, options)
   }
 
-  return { filters, params, setFilters }
+  function clearFilters() {
+    setFilters({
+      q: undefined,
+      view: "all",
+      strategy: undefined,
+      period: "all",
+    })
+  }
+
+  return { filters, params, setFilters, clearFilters }
 }

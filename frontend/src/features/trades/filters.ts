@@ -28,6 +28,29 @@ export const tradeFiltersSchema = z.object({
 
 export type TradeFilters = z.infer<typeof tradeFiltersSchema>
 
+export const VIEW_LABELS: Record<TradeFilters["view"], string> = {
+  all: "Wszystkie",
+  long: "Long",
+  short: "Short",
+  "no-note": "Bez notatki",
+}
+
+export const PERIOD_LABELS: Record<TradeFilters["period"], string> = {
+  "7d": "Ostatnie 7 dni",
+  "30d": "Ostatnie 30 dni",
+  "90d": "Ostatnie 90 dni",
+  all: "Cały okres",
+}
+
+export function isUnfiltered(filters: TradeFilters): boolean {
+  return (
+    filters.q === undefined &&
+    filters.view === "all" &&
+    filters.strategy === undefined &&
+    filters.period === "all"
+  )
+}
+
 const PERIOD_DAYS: Record<TradeFilters["period"], number | undefined> = {
   "7d": 7,
   "30d": 30,
