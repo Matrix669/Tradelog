@@ -160,7 +160,7 @@ Fundamenty:
 - Frontend z `shadcn create` (Vite). Tokeny ze specu w `frontend/src/index.css` (jasny i ciemny motyw, zmienne shadcn wskazują na tokeny ze specu, `@theme inline` dla kolorów, `rounded-field/card/dialog`, `shadow-float`, style tekstu `text-title`, `text-body`…), font Plus Jakarta Sans.
 
 Lista transakcji, backend (etapy A–D):
-- Encje `Trade` i `Strategy` (1:N), migracja `AddTradesAndStrategies`, seed 14 trade'ów i 5 strategii.
+- Encje `Trade` i `Strategy` (1:N), migracja `AddTradesAndStrategies`, seed 30 trade'ów (22 w ostatnich 30 dniach, reszta do 85 dni wstecz, żeby była druga strona i różnica między okresami) i 5 strategii.
 - `TradeDto` i `GET /api/trades` (sortowanie po `ClosedAt` malejąco, `StrategyName` przez LEFT JOIN, `RMultiple` liczone w SQL z `abs`, `null` bez SL lub gdy SL = cena wejścia).
 
 Lista transakcji, frontend etap E:

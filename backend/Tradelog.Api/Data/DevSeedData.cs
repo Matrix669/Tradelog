@@ -110,6 +110,88 @@ public static class DevSeedData
                 quantity: 2_000m, entry: 0.5120m, exit: 0.5296m, fee: 1.04m, stopLoss: null,
                 openedAt: At(20, 12, 10), duration: new TimeSpan(8, 0, 0), strategy: null,
                 note: null),
+
+            // Starsze transakcje: w domyślnym okresie (30 dni) jest ich ponad 20,
+            // więc tabela ma drugą stronę, a filtry 7/30/90 dni dają różne wyniki.
+            Create("ETH-USDT-SWAP", InstrumentType.Perpetual, leverage: 10, TradeDirection.Short,
+                quantity: 2m, entry: 2_455.30m, exit: 2_418.90m, fee: 1.95m, stopLoss: 2_480m,
+                openedAt: At(21, 17, 45), duration: new TimeSpan(1, 20, 0), strategy: resistance,
+                note: "Odrzucenie od dziennego oporu, wyjście przed wsparciem."),
+
+            Create("BTC-USDT-SWAP", InstrumentType.Perpetual, leverage: 10, TradeDirection.Long,
+                quantity: 0.08m, entry: 64_120m, exit: 64_950m, fee: 2.06m, stopLoss: 63_700m,
+                openedAt: At(22, 9, 5), duration: new TimeSpan(6, 10, 0), strategy: trend,
+                note: null),
+
+            Create("SOL-USDT-SWAP", InstrumentType.Perpetual, leverage: 5, TradeDirection.Long,
+                quantity: 30m, entry: 165.80m, exit: 163.95m, fee: 1.49m, stopLoss: 163.90m,
+                openedAt: At(23, 14, 30), duration: new TimeSpan(0, 52, 0), strategy: breakout,
+                note: "Wybicie bez wolumenu. Następnym razem czekać na retest."),
+
+            Create("XRP-USDT-SWAP", InstrumentType.Perpetual, leverage: 5, TradeDirection.Long,
+                quantity: 4_000m, entry: 0.5050m, exit: 0.5132m, fee: 0.82m, stopLoss: 0.5000m,
+                openedAt: At(24, 11, 0), duration: new TimeSpan(4, 15, 0), strategy: pullback,
+                note: null),
+
+            Create("BTC-USDT", InstrumentType.Spot, leverage: null, TradeDirection.Long,
+                quantity: 0.03m, entry: 63_880m, exit: 63_420m, fee: 1.91m, stopLoss: null,
+                openedAt: At(25, 19, 20), duration: new TimeSpan(9, 30, 0), strategy: null,
+                note: "Wejście z nudów wieczorem. Bez planu, bez SL."),
+
+            Create("DOGE-USDT-SWAP", InstrumentType.Perpetual, leverage: 5, TradeDirection.Long,
+                quantity: 15_000m, entry: 0.1872m, exit: 0.1925m, fee: 1.42m, stopLoss: 0.1845m,
+                openedAt: At(26, 8, 40), duration: new TimeSpan(3, 5, 0), strategy: range,
+                note: null),
+
+            Create("ETH-USDT", InstrumentType.Spot, leverage: null, TradeDirection.Long,
+                quantity: 1m, entry: 2_390.50m, exit: 2_452.80m, fee: 1.21m, stopLoss: 2_360m,
+                openedAt: At(27, 13, 15), duration: new TimeSpan(20, 0, 0), strategy: trend,
+                note: "Trend na 4h, cierpliwie do celu."),
+
+            Create("BTC-USDT-SWAP", InstrumentType.Perpetual, leverage: 10, TradeDirection.Short,
+                quantity: 0.10m, entry: 64_610m, exit: 64_790m, fee: 1.29m, stopLoss: 64_790m,
+                openedAt: At(29, 21, 10), duration: new TimeSpan(0, 25, 0), strategy: resistance,
+                note: null),
+
+            Create("SOL-USDT", InstrumentType.Spot, leverage: null, TradeDirection.Long,
+                quantity: 50m, entry: 158.20m, exit: 162.75m, fee: 3.20m, stopLoss: 155.50m,
+                openedAt: At(34, 10, 30), duration: new TimeSpan(30, 0, 0), strategy: pullback,
+                note: "Odbicie od EMA 50 na 4h."),
+
+            Create("ETH-USDT-SWAP", InstrumentType.Perpetual, leverage: 5, TradeDirection.Long,
+                quantity: 2.5m, entry: 2_330.40m, exit: 2_311.10m, fee: 1.46m, stopLoss: 2_310m,
+                openedAt: At(38, 15, 50), duration: new TimeSpan(1, 10, 0), strategy: breakout,
+                note: null),
+
+            Create("BTC-USDT-SWAP", InstrumentType.Perpetual, leverage: 10, TradeDirection.Short,
+                quantity: 0.15m, entry: 63_250m, exit: 62_480m, fee: 2.85m, stopLoss: 63_600m,
+                openedAt: At(45, 12, 0), duration: new TimeSpan(5, 45, 0), strategy: trend,
+                note: "Short z trendem spadkowym, SL nad ostatnim szczytem."),
+
+            Create("XRP-USDT", InstrumentType.Spot, leverage: null, TradeDirection.Long,
+                quantity: 3_000m, entry: 0.4920m, exit: 0.4870m, fee: 0.88m, stopLoss: 0.4850m,
+                openedAt: At(52, 9, 25), duration: new TimeSpan(14, 0, 0), strategy: null,
+                note: null),
+
+            Create("DOGE-USDT-SWAP", InstrumentType.Perpetual, leverage: 10, TradeDirection.Short,
+                quantity: 25_000m, entry: 0.1795m, exit: 0.1741m, fee: 2.22m, stopLoss: 0.1820m,
+                openedAt: At(60, 18, 35), duration: new TimeSpan(2, 40, 0), strategy: resistance,
+                note: "Podwójny szczyt, wyjście na pierwszym wsparciu."),
+
+            Create("SOL-USDT-SWAP", InstrumentType.Perpetual, leverage: 10, TradeDirection.Long,
+                quantity: 20m, entry: 152.60m, exit: 151.10m, fee: 0.92m, stopLoss: 151.00m,
+                openedAt: At(68, 11, 45), duration: new TimeSpan(0, 38, 0), strategy: range,
+                note: null),
+
+            Create("BTC-USDT", InstrumentType.Spot, leverage: null, TradeDirection.Long,
+                quantity: 0.06m, entry: 61_900m, exit: 63_150m, fee: 3.75m, stopLoss: 61_000m,
+                openedAt: At(77, 8, 0), duration: new TimeSpan(48, 0, 0), strategy: trend,
+                note: "Najlepszy trade miesiąca. Plan od początku do końca."),
+
+            Create("ETH-USDT-SWAP", InstrumentType.Perpetual, leverage: 10, TradeDirection.Short,
+                quantity: 1.5m, entry: 2_280.70m, exit: 2_301.40m, fee: 1.37m, stopLoss: null,
+                openedAt: At(85, 16, 20), duration: new TimeSpan(1, 5, 0), strategy: null,
+                note: null),
         ];
     }
 
