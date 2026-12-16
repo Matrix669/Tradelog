@@ -61,9 +61,9 @@ export function formatDuration(start: Date, end: Date): string {
   const minutes = totalMinutes % 60
 
   if (days > 0) return `${days}\u00A0d ${hours}\u00A0h`
-  if (hours === 0) return `${minutes} min`
-  if (minutes === 0) return `${hours} h`
-  return `${hours} h ${minutes} min`
+  if (hours === 0) return `${minutes}\u00A0min`
+  if (minutes === 0) return `${hours}\u00A0h`
+  return `${hours}\u00A0h ${minutes}\u00A0min`
 }
 
 const quantityFormatter = new Intl.NumberFormat("pl-PL", {

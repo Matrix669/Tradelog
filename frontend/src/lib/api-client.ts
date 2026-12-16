@@ -1,4 +1,6 @@
 import type { z } from "zod"
+import { buildQueryString, type QueryParams } from "@/lib/query-string"
+
 const API_URL = import.meta.env.VITE_API_URL
 
 if (!API_URL) throw new Error("API URL is missing")
@@ -14,27 +16,9 @@ export class ApiError extends Error {
   }
 }
 
-type QueryParams = Record<string, string | number | boolean | Date | undefined>
-
 type ApiOptions = {
   signal?: AbortSignal
   params?: QueryParams
-}
-
-function buildQueryString(params: QueryParams = {}): string {
-  const searchParams = new URLSearchParams()
-
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined || value === "") continue
-
-    searchParams.set(
-      key,
-      value instanceof Date ? value.toISOString() : String(value)
-    )
-  }
-
-  const queryString = searchParams.toString()
-  return queryString ? `?${queryString}` : ""
 }
 
 export async function apiGet<S extends z.ZodType>(

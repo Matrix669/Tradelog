@@ -129,7 +129,11 @@ Backend:
 - Asercje: wbudowane `Assert` (FluentAssertions od v8 jest płatne komercyjnie, darmowa alternatywa to Shouldly, na razie niepotrzebna).
 
 Frontend:
-- **Vitest** (konfiguracja Vite, API jak Jest). Najpierw czysta logika (`filters.ts`, `buildQueryString`, `lib/format.ts`, `instrument.ts`).
+- **Vitest 5.1.2** (API jak Jest), konfiguracja w bloku `test` w `vite.config.ts` (nie osobny plik, żeby działał alias `@/`): `environment: "node"` (dla komponentów dojdzie `jsdom`), `env: { TZ: "Europe/Warsaw" }` (formatery i `toTradeListParams` liczą w czasie lokalnym, wynik ma być taki sam na każdej maszynie i w CI). `pnpm test` (watch), `pnpm test:run` (raz, przed commitem).
+- Plik testu obok testowanego pliku (`pagination.ts` → `pagination.test.ts`), nie folder `__tests__`. Rozszerzenie `.test.ts`, nie `.spec.ts`. **Nazwy testów (`describe`, `test`) po angielsku**, opisują zachowanie („keeps false and 0, which are valid values”).
+- Vitest działa w trybie `test`, więc nie czyta `.env.development`: moduł, który przy imporcie wymaga `VITE_API_URL` (`api-client.ts`), wywróci test. Czyste funkcje trzymamy w plikach bez zależności od środowiska (stąd `lib/query-string.ts`). `.env.test` dojdzie przy MSW.
+- Niewidoczne znaki w oczekiwaniach jako nazwane stałe (`NBSP`, `MINUS`, `TIMES`), nie wpisane z klawiatury.
+- Granice testujemy parami (7 i 8 stron, strona 4 i 5). Nowy test sprawdzamy mutacją: na chwilę psujemy kod i patrzymy, czy test robi się czerwony.
 - Daty zależne od „dziś” (`toTradeListParams` → `from`) testujemy z `vi.setSystemTime(...)`.
 - **React Testing Library + `user-event`** do komponentów: testujemy to, co widzi użytkownik („jest tekst »Brak«”, „klik w »Spróbuj ponownie« pobiera dane jeszcze raz”), nie szczegóły implementacji.
 - **MSW** przechwytuje żądania na poziomie sieci: działa prawdziwy łańcuch `api-client` → Zod → TanStack Query → komponent, podmieniona jest tylko odpowiedź serwera. Komponent w teście opakowany w router w pamięci (`createMemoryRouter` z początkowym URL, bo filtry są w URL) i osobny `QueryClient` z `retry: false`.
@@ -150,7 +154,7 @@ Czego nie robić:
 
 ## Stan projektu
 
-Ostatnia aktualizacja: 15.12.2026. Krok 1 „Filtry” skończony (backend A–E, frontend G–K2, wszystko zacommitowane). **Następna sesja zaczyna od testów, część (1): plan konfiguracji Vitest i testów czystych funkcji frontendu** (patrz „Po K: testy” w „Następnych krokach”), potem (2) backend i (3) komponenty. Po testach własny zakres dat (krok 2).
+Ostatnia aktualizacja: 16.12.2026. Krok 1 „Filtry” skończony. Testy, część (1) (Vitest i czyste funkcje frontendu) skończona. **Następny krok: testy, część (2): backend** (projekt `Tradelog.Api.Tests`, `WebApplicationFactory`, Testcontainers, izolacja; decyzje „do ustalenia” z sekcji „Testy”), potem (3) komponenty. Po testach własny zakres dat (krok 2).
 
 ### Zrobione
 
@@ -199,7 +203,7 @@ Filtry, sortowanie i paginacja, backend (krok 1, etapy A–E, pisane przez użyt
 - `Controllers/ApiControllerBase.cs`: `abstract` klasa z `[ApiController]` i `[Route("api/[controller]")]`, po której dziedziczą wszystkie kontrolery (bez własnych atrybutów nad klasą). `AddRouting(o => o.LowercaseUrls = true)` w `Program.cs` (trasy w OpenAPI małymi literami).
 
 Filtry, sortowanie i paginacja, frontend (krok 1, etapy G–H):
-- `lib/api-client.ts`: prefiks `/api` w jednym miejscu (`API_BASE`), ścieżki w funkcjach bez niego (`"/trades"`), `apiGet` rzuca błąd, gdy ścieżka nie zaczyna się od `/`. Opcja `params` (`QueryParams`): `buildQueryString` przez `URLSearchParams`, pomija `undefined` i `""` (ale nie `false`/`0`), `Date` → `toISOString()`.
+- `lib/api-client.ts`: prefiks `/api` w jednym miejscu (`API_BASE`), ścieżki w funkcjach bez niego (`"/trades"`), `apiGet` rzuca błąd, gdy ścieżka nie zaczyna się od `/`. Opcja `params` (`QueryParams`): `buildQueryString` (od kroku „Testy” w `lib/query-string.ts`) przez `URLSearchParams`, pomija `undefined` i `""` (ale nie `false`/`0`), `Date` → `toISOString()`.
 - `lib/paged-schema.ts`: `pagedSchema(itemSchema)` (generyczny odpowiednik `PagedResult<T>`).
 - `features/trades/schema.ts`: `tradePageSchema`, `TradePage`, `TradeListParams` (zwykły `type`, nie `interface`, żeby pasował do `Record`; odzwierciedla `TradeListQuery`, wszystko opcjonalne, `sortBy`/`sortDirection` w camelCase). `fetchTrades(params, signal)`, `tradeKeys.list(params)`, `useTradesQuery(params)` z `placeholderData: keepPreviousData`. Tabela czyta `data.items`.
 - `features/strategies/`: `strategySchema`, `strategyListSchema`, `Strategy`, `fetchStrategies`, `strategyKeys` (`all`, `list()`), `useStrategiesQuery` (`staleTime: Infinity`, przyszłe mutacje w Ustawieniach zrobią `invalidateQueries(strategyKeys.all)`). Jeszcze nieużywany (select w etapie K).
@@ -224,6 +228,11 @@ Filtry, sortowanie i paginacja, frontend (krok 1, etapy G–H):
   - Kontrolki filtrów mają prop `size?: FilterControlSize` (`"default"` 40 px w pasku, `"touch"` 44 px i pełna szerokość w arkuszu, segmenty `flex-1`), klasy w mapach `Record<FilterControlSize, string>`.
   - `filters.ts`: `countActiveFilters(filters)` (segment, strategia, okres różne od domyślnych; bez wyszukiwania). `lib/format.ts`: `formatCount(count, { one, few, many })` przez `Intl.PluralRules("pl-PL")` („1 transakcję”, „22 transakcje”, „12 transakcji”).
   - Paginacja poniżej `sm`: tylko „‹ 2 z 5 ›” (zakres i numery `max-sm:hidden`), przy jednej stronie sam zakres.
+Testy, część (1): Vitest i czyste funkcje frontendu (pisane przeze mnie, Claude, na prośbę użytkownika):
+- Konfiguracja Vitest (patrz sekcja „Testy”). `buildQueryString` i `QueryParams` przeniesione z `api-client.ts` do `lib/query-string.ts`, żeby dało się je testować bez `VITE_API_URL`.
+- `lib/pagination.test.ts`, `lib/query-string.test.ts`, `lib/format.test.ts`, `features/trades/filters.test.ts` (schemat z `.catch` przez pomocnika `parseSearch` odtwarzającego drogę z hooka, `countActiveFilters`, `isUnfiltered`, `toTradeListParams` z `vi.useFakeTimers()` + `vi.setSystemTime`, w tym zmiana czasu w październiku), `features/trades/instrument.test.ts`. Razem 128 testów.
+- `formatDuration`: twarda spacja przed każdą jednostką (`45 min`, `3 h 12 min`), wcześniej tylko w gałęzi dni.
+
 - Dwa identyczne GET w dev to `StrictMode` (montowanie, odmontowanie, ponowne montowanie): TanStack przerywa pierwsze zapytanie, bo `queryFn` używa `signal`, i wysyła je jeszcze raz. W buildzie produkcyjnym jest jedno.
 
 ### Konwencje frontendu (ustalone)
@@ -248,7 +257,8 @@ Filtry, sortowanie i paginacja, frontend (krok 1, etapy G–H):
 
 ### Do poprawy przy okazji
 Frontend:
-- `formatInstrumentType(type: string, leverage?: number | null)`: lepiej typy ze schematu (`Trade["instrumentType"]`, `Trade["leverage"]`) i jawny typ zwracany.
+- `formatInstrumentType`: typy parametrów ze schematu już są, brakuje jawnego typu zwracanego (`: string`). Dźwignia ułamkowa (OKX pozwala np. na 2,5×) wyświetli się z kropką (`2.5×`), bo liczba trafia do template stringa bez `Intl`.
+- `countDecimals`: `String(0.00000012)` to `"1.2e-7"` (notacja wykładnicza poniżej 1e-6), więc funkcja zwraca 4 zamiast 8. Dotyczy bardzo tanich monet. Tymczasowe, zniknie z `tickSz` z OKX.
 - `components/ui/spinner.tsx` nieużywany (zostawiony np. na przycisk zapisu notatki).
 - Wiersz tabeli: spec mówi 52 px, nagłówek etykiety w `text-label`. Sprawdzić, czy wysokość się zgadza.
 - `button.tsx`: `sm` i `lg` mają obie `h-9`. Ustalić, czy `lg` jest potrzebny.
@@ -277,7 +287,7 @@ Kolejność ustalona z użytkownikiem 9.12.2026: najpierw kończymy widok Transa
    - stan filtrów, strony i sortowania w URL (`useSearchParams`), żeby kafelki z kroku 2 czytały te same filtry.
 
    Zostało:
-   - **Po K: testy** (decyzja użytkownika z 13.12.2026: najpierw kończymy filtry, potem testy, nie w środku). Ustalenia w sekcji „Testy”. Kolejność: (1) FE: konfiguracja Vitest i testy `filters.ts` (w tym `countActiveFilters`), `buildQueryString`, formaterów (w tym `formatCount`), `getPageItems`; (2) BE: projekt testów, `WebApplicationFactory`, Testcontainers, izolacja, potem testy wsteczne filtrów, sortowania (w tym R z `NULL`-ami na końcu), paginacji i walidacji `GET /api/trades` oraz `GET /api/strategies`; (3) FE: MSW i testy stanów przepisanej tabeli (skeleton, błąd, pusta lista, reset strony po zmianie filtra). Od tego momentu testy idą razem z każdą funkcją.
+   - **Po K: testy** (decyzja użytkownika z 13.12.2026: najpierw kończymy filtry, potem testy, nie w środku). Ustalenia w sekcji „Testy”. Kolejność: (1) FE: konfiguracja Vitest i testy czystych funkcji (**zrobione 16.12.2026**); (2) BE: projekt testów, `WebApplicationFactory`, Testcontainers, izolacja, potem testy wsteczne filtrów, sortowania (w tym R z `NULL`-ami na końcu), paginacji i walidacji `GET /api/trades` oraz `GET /api/strategies`; (3) FE: MSW i testy stanów przepisanej tabeli (skeleton, błąd, pusta lista, reset strony po zmianie filtra). Od tego momentu testy idą razem z każdą funkcją.
 2. **Własny zakres dat w filtrze okresu** (ustalone 15.12.2026: po testach, przed kafelkami). Stałe opcje zostają, dochodzi „Własny zakres…” otwierający shadcn `calendar` (tryb zakresu). W URL `period=custom` + `from`/`to` (daty lokalne, `yyyy-MM-dd`), w `toTradeListParams` `from` = lokalna północ dnia początkowego, `to` = lokalna północ dnia **po** końcowym (w API `To` jest wyłączne). Pierwsza funkcja w trybie z testami: Vitest dla `filters.ts` (granice dni, `vi.setSystemTime`, zepsute daty w URL → `.catch`), test integracyjny API dla granic `from`/`to`. Do decyzji przy planie: jak kalendarz wygląda w arkuszu na telefonie (mało miejsca, zakres to dwa kliknięcia) i czy blokować daty w przyszłości.
 3. **Nagłówek widoku Transakcje i kafelki statystyk** (mockup: tytuł „Transakcje”, podtytuł „36 zamkniętych w ostatnich 30 dniach i 1 otwarta pozycja”, przycisk „Eksportuj CSV” na razie bez akcji, 4 kafelki: Wynik netto „po opłatach i fundingu”, Skuteczność „21 z 36 na plusie”, Profit factor „zyski / straty”, Średni wynik w R „29 transakcji z planem SL”). Kafelki liczone w backendzie (endpoint ze statystykami, agregacje LINQ). Do decyzji na starcie:
    - kafelki liczone dla tych samych filtrów co tabela (to samo zapytanie `IQueryable` z kroku 1);
