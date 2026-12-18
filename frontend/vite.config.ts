@@ -17,5 +17,6 @@ export default defineConfig({
     env: {
       TZ: "Europe/Warsaw",
     },
+    setupFiles: ["./src/test/setup.ts"],
   },
 })
